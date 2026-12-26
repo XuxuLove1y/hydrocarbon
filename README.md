@@ -61,6 +61,14 @@
 
 截图里的场景与演示立绘仅作界面展示，实际游玩的角色、立绘与剧情完全由你导入的剧本决定。
 
+## 宣传片
+
+44 秒短片，画面来自发布页实机动效与实机界面演示（演示立绘为项目方提供，不含任何既有 IP）：
+
+- 竖屏 9:16（小红书 / 视频号）：[hydrocarbon-promo-vertical-1080x1920.mp4](https://github.com/XuxuLove1y/hydrocarbon/releases/download/v0.1.1/hydrocarbon-promo-vertical-1080x1920.mp4) · 封面 [cover-vertical-1080x1440.jpg](https://github.com/XuxuLove1y/hydrocarbon/releases/download/v0.1.1/cover-vertical-1080x1440.jpg)
+- 横屏 16:9（B站 / YouTube）：[hydrocarbon-promo-horizontal-1920x1080.mp4](https://github.com/XuxuLove1y/hydrocarbon/releases/download/v0.1.1/hydrocarbon-promo-horizontal-1920x1080.mp4) · 封面 [cover-horizontal-product-1920x1080.jpg](https://github.com/XuxuLove1y/hydrocarbon/releases/download/v0.1.1/cover-horizontal-product-1920x1080.jpg)
+- 字幕：[hydrocarbon-promo.srt](https://github.com/XuxuLove1y/hydrocarbon/releases/download/v0.1.1/hydrocarbon-promo.srt)
+
 ## 主要功能
 
 - **AI 前端 + 规则硬结算**：接自己的模型 Key、导入世界书/人物卡；行动卡、检定、时间、物品、状态与因果由程序判定，AI 负责叙事和对白。
