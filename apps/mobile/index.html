@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
+  <title>烃 / MOBILE</title>
+  <meta name="theme-color" content="#3a4d54">
+  <meta name="application-name" content="烃">
+  <meta name="apple-mobile-web-app-title" content="烃">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <script>
+    // 启动首帧就锁住文档滚动：iOS PWA 冷启动/回前台/旋转时可能恢复旧 scrollY，导致整页向上偏移。
+    (function () {
+      try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (_) {}
+      function isEditing() {
+        try {
+          var el = document.activeElement;
+          if (!el || el === document.body || el === document.documentElement) return false;
+          var tag = String(el.tagName || "").toUpperCase();
+          return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable === true;
+        } catch (_) { return false; }
+      }
+      function resetScroll() {
+        try {
+          if (window.scrollY || window.scrollX || document.documentElement.scrollTop || (document.body && document.body.scrollTop)) {
+            window.scrollTo(0, 0);
+            document.documentElement.scrollTop = 0;
+            if (document.body) document.body.scrollTop = 0;
+          }
+        } catch (_) {}
+      }
+      function syncVh() {
+        try {
+          var vv = window.visualViewport;
+          var inner = Math.round(window.innerHeight || document.documentElement.clientHeight || 0);
+          var vh = Math.round((vv && vv.height) || 0);
+          var height = vh || inner;
+          if (!isEditing() && inner && height && height < inner - 24) height = inner;
+          if (inner && height > inner) height = inner;
+          // iPhone 横屏：Safari 动态工具栏会把 innerHeight 压小（如 440 屏只剩 395），但固定层/截图按整屏；
+          // 未输入时按屏幕高度补齐，避免标题/阅读器整体上移、底部留空、缓存条压住标题。
+          try {
+            var ua = navigator.userAgent || "";
+            var iphone = /iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+            var land = window.matchMedia ? window.matchMedia("(orientation: landscape)").matches : window.innerWidth > window.innerHeight;
+            var screenH = Math.round((window.screen && window.screen.height) || 0);
+            if (iphone && land && !isEditing() && screenH > height && screenH <= 700) height = screenH;
+          } catch (_) {}
+          if (height > 0) document.documentElement.style.setProperty("--app-vh", height + "px");
+        } catch (_) {}
+      }
+      resetScroll();
+      syncVh();
+      window.addEventListener("load", function () { resetScroll(); syncVh(); });
+      window.addEventListener("pageshow", function () { resetScroll(); syncVh(); });
+      window.addEventListener("resize", function () { syncVh(); if (!isEditing()) resetScroll(); });
+      window.addEventListener("orientationchange", function () {
+        resetScroll();
+        setTimeout(function () { syncVh(); resetScroll(); }, 80);
+        setTimeout(function () { syncVh(); resetScroll(); }, 360);
+        setTimeout(function () { syncVh(); resetScroll(); }, 900);
+        setTimeout(function () { syncVh(); resetScroll(); }, 1600);
+      });
+      window.addEventListener("scroll", function () { if (!isEditing()) resetScroll(); }, { passive: true });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          resetScroll();
+          syncVh();
+          setTimeout(function () { syncVh(); resetScroll(); }, 280);
+        }
+      });
+      window.visualViewport && window.visualViewport.addEventListener("resize", syncVh);
+      document.addEventListener("focusout", function () { setTimeout(syncVh, 80); setTimeout(syncVh, 360); });
+    })();
+  </script>
+  <link rel="stylesheet" href="/vendor/title-mascot.css">
+  <link rel="stylesheet" href="/apps/web/features/scene-effects.css">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/events.css">
+  <link rel="stylesheet" href="/terminal.css">
+  <link rel="stylesheet" href="/pricing.css">
+  <link rel="stylesheet" href="/shop.css">
+  <link rel="stylesheet" href="/music.css">
+  <link rel="stylesheet" href="/manage.css">
+  <link rel="stylesheet" href="/coach.css">
+  <link rel="stylesheet" href="/landing.css">
+  <script>
+    // 仅横屏：首帧即判定竖屏，避免竖屏布局闪现；不提供竖屏界面。
+    (function () {
+      try {
+        var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        var portrait = window.matchMedia && window.matchMedia("(orientation: portrait)").matches;
+        var landscape = (window.matchMedia && window.matchMedia("(orientation: landscape)").matches) || String((window.screen && window.screen.orientation && window.screen.orientation.type) || "").indexOf("landscape") === 0;
+        if (coarse && portrait && !landscape && Math.min(window.innerWidth, window.innerHeight) <= 600) {
+          document.documentElement.classList.add("force-landscape");
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <script>
+    // 发布页首帧：手机竖屏首次打开（或 #/landing）先显示发布页，避免旧缓存里的裸横屏门/未排版界面闪现。
+    (function () {
+      try {
+        var h = String(location.hash || "").replace(/^#\/?/, "").split("?")[0];
+        var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") || ((window.matchMedia && window.matchMedia("(pointer: coarse)").matches) && Math.min(window.screen && window.screen.width || 0, window.screen && window.screen.height || 0) < 900);
+        var portrait = (window.matchMedia && window.matchMedia("(orientation: portrait)").matches) || window.innerHeight > window.innerWidth;
+        var bypass = false;
+        try { bypass = sessionStorage.getItem("coal-e-landing-bypass") === "1"; } catch (_) {}
+        if (h === "landing" || (mobile && portrait && !bypass)) document.documentElement.classList.add("landing-on");
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#/" aria-label="烃 移动版"><span class="brand-name">烃</span><span class="brand-sep">/</span><span class="brand-tag">MOBILE</span></a>
+    <span class="topbar-note" id="topbarNote">HYDROCARBON / NARRATIVE ENGINE</span>
+    <div class="topbar-right">
+      <span class="topbar-chip" id="topProviderChip">未配置</span>
+      <a class="topbar-btn" id="topManage" href="#/manage">资源与存档</a>
+      <a class="topbar-btn" id="topSettings" href="#/settings">设置</a>
+    </div>
+  </header>
+
+  <div class="landing" id="landing" aria-hidden="true">
+    <div class="landing-scroll" id="landingScroll">
+      <div class="wrap">
+        <header class="nav rise rise-1">
+          <a class="brand" href="#/landing" aria-label="烃 Hydrocarbon 首页"><b>烃</b><span>HYDROCARBON</span></a>
+          <div class="nav-r">
+            <span class="pill">AI · TRPG</span>
+            <button class="nav-enter" type="button" id="landingEnterTop">进入应用 <i>→</i></button>
+          </div>
+        </header>
+
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow rise rise-2">HYDROCARBON · AI-DRIVEN RPG ENGINE</p>
+            <div class="hero-head rise rise-2">
+              <div class="landing-mascot-slot" id="landingMascotSlot" aria-label="会旋转的 Q 版烃基核心"></div>
+              <div class="hero-titles">
+                <h1>不只是和 AI 聊天，<br><em>角色在这里真正活着。</em></h1>
+              </div>
+            </div>
+            <p class="lead rise rise-3">这是一套 AI 驱动的 RPG 叙事引擎：角色拥有<strong>真实记忆、独立日程与自己的想法</strong>，会在终端里主动找你聊天；检定、物品、时间与因果由程序严谨结算，告别无逻辑的 AI 大乱炖。</p>
+            <ul class="chips rise rise-4">
+              <li class="chip-teal">角色有记忆</li>
+              <li class="chip-gold">主动发消息</li>
+              <li class="chip-ink">规则硬结算</li>
+              <li class="chip-soft">横屏 · 离线可进</li>
+            </ul>
+            <div class="cta rise rise-5">
+              <button class="btn primary" type="button" id="landingInstall"><span data-install-label>添加到主屏幕</span><svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M2.6 7.5h9.2M8.1 3.8l3.7 3.7-3.7 3.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button class="btn ghost" type="button" id="landingEnter">先进去看看</button>
+            </div>
+            <p class="cta-note rise rise-5" id="landingCtaNote">用 iPhone Safari 或 Android Chrome 打开，添加到主屏幕后就能从图标全屏横屏进入；离线资源下完后，断网也能继续读之前的进度。</p>
+          </div>
+
+          <figure class="engine stage-demo fade" aria-label="实机画面动态演示：横屏游戏 HUD、夜间甲板雨景特效、立绘居中站位、终端主动来信与逐拍阅读器">
+            <div class="e-head">
+              <span class="e-title">LIVE GAMEPLAY · 实机运转演示</span>
+              <span class="e-live">ENGINE ON</span>
+            </div>
+
+            <div class="demo-frame" id="landingDemoFrame">
+              <div class="demo-scene">
+                <img class="demo-bg" src="/landing/demo-scene.webp" alt="夜间甲板演示场景" loading="eager" decoding="async">
+                <div class="demo-fx-glow" aria-hidden="true"></div>
+                <div class="demo-fx-rain" aria-hidden="true"></div>
+                <div class="demo-fx-rain demo-fx-rain-b" aria-hidden="true"></div>
+                <div class="demo-fx-fog" aria-hidden="true"></div>
+                <div class="demo-vignette" aria-hidden="true"></div>
+
+                <!-- 实机同款居中立绘舞台：腰线落在阅读器上沿 -->
+                <div class="demo-stage">
+                  <img class="demo-actor" src="/landing/demo-actor.webp" alt="演示立绘" loading="eager" decoding="async">
+                </div>
+
+                <!-- 左上角：品牌 + 系统轨（对齐真实 HUD） -->
+                <div class="demo-hud-tl">
+                  <div class="demo-brand"><b>烃</b><span>HYDROCARBON</span><em>GAME</em></div>
+                  <div class="demo-sys-rail" aria-hidden="true">
+                    <span class="is-event">事件</span><span>菜单</span><span>历史</span>
+                  </div>
+                </div>
+
+                <!-- 右上角：时间地点 + 三项状态条（对齐真实 HUD） -->
+                <div class="demo-hud-tr">
+                  <div class="demo-time"><b>22:14</b><span>甲板东侧 · 小雨</span></div>
+                  <div class="demo-bars" aria-hidden="true">
+                    <span><i>体力</i><b style="--v:84%"></b></span>
+                    <span><i>心神</i><b style="--v:76%"></b></span>
+                    <span><i>留意</i><b style="--v:92%"></b></span>
+                  </div>
+                </div>
+
+                <!-- 右侧功能坞 + 终端主动来信提醒 -->
+                <div class="demo-hud-right" aria-hidden="true">
+                  <span class="demo-dock">背包</span>
+                  <span class="demo-dock">地图</span>
+                  <span class="demo-dock is-terminal">终端<i class="demo-dot"></i></span>
+                </div>
+
+                <!-- 主动消息浮泡（随周期弹出，体现“角色会主动找你聊天”） -->
+                <div class="demo-ping" aria-hidden="true">
+                  <span class="demo-ping-badge">终端新消息</span>
+                  <span class="demo-ping-text">「刚路过东甲板，提灯好像还在晃，你睡了吗？」</span>
+                </div>
+
+                <!-- 底部全宽毛玻璃阅读器（对齐真实 HUD） -->
+                <div class="demo-reader">
+                  <div class="demo-reader-meta">
+                    <span class="demo-speaker">
+                      <em class="spk-1">旁白</em>
+                      <em class="spk-2">角色对白</em>
+                      <em class="spk-3">规则结算 · 记忆写入</em>
+                    </span>
+                    <span class="demo-tools"><i>自动</i><i>快进</i><b>点击继续</b></span>
+                  </div>
+                  <div class="demo-beats-wrap">
+                    <p class="demo-beat beat-1">海风把铁栏吹得发凉，甲板尽头的提灯在雨丝里微微晃了一下。</p>
+                    <p class="demo-beat beat-2">「先别急着过去，栏杆边刚踩过的脚印还没干——我记得昨晚这里锁着门。」</p>
+                    <p class="demo-beat beat-3">【观察检定成功】已写入长期记忆；角色日程推进，终端收到一条主动来信。</p>
+                  </div>
+                  <div class="demo-beat-bar" aria-hidden="true"><i></i></div>
+                </div>
+              </div>
+            </div>
+
+            <ol class="e-rail">
+              <li><span class="num">01</span><span class="k">记忆与日程</span><span class="d">记住过往 · 各自生活</span></li>
+              <li><span class="num">02</span><span class="k">程序硬结算</span><span class="d">检定 · 时间 · 物品</span></li>
+              <li><span class="num">03</span><span class="k">有机叙事</span><span class="d">逐拍演出 · 主动来信</span></li>
+            </ol>
+            <div class="e-foot"><span>不再大乱炖</span><span>角色有灵魂</span><span>进度存本机</span></div>
+          </figure>
+        </section>
+
+        <section class="section">
+          <p class="eyebrow">WHY HYDROCARBON</p>
+          <h2>告别 AI 大乱炖，<br>让世界按自己的逻辑运转。</h2>
+          <p class="sub">普通聊天窗口聊久了，角色会失忆、数值会飘、世界只围着你转。这里用代码守住规则和记忆，让角色有自己的想法和生活。</p>
+          <ol class="ledger">
+            <li class="card-accent-teal"><span class="idx">01</span><div><h3>角色真正拥有记忆</h3><p>经历过的事、说过的话、答应过的约定都会沉淀下来，不会聊过几轮就忘得一干二净。</p></div></li>
+            <li class="card-accent-gold"><span class="idx">02</span><div><h3>有想法，会主动找你</h3><p>角色有自己的日程与在意的事，推进时间后会在「终端」里主动给你发消息，而不只是被动应答。</p></div></li>
+            <li class="card-accent-coral"><span class="idx">03</span><div><h3>规则由程序严谨结算</h3><p>行动卡、检定、时间、物品、状态与因果都由代码算清，AI 只专心写故事与对白，不再胡乱改设定。</p></div></li>
+            <li class="card-accent-indigo"><span class="idx">04</span><div><h3>你的世界书 · 本地存档</h3><p>导入自己的世界书和人物卡（JSON / PNG / ZIP），存档与素材全在本机，断网也能进标题续玩。</p></div></li>
+          </ol>
+        </section>
+
+        <section class="steps">
+          <p class="eyebrow">THREE STEPS</p>
+          <h2>简单三步，就能开局。</h2>
+          <p class="sub">工具本身不带现成剧本，也不代付模型费用；<strong>准备好这两样</strong>，就可以开始了。</p>
+          <ol class="rail">
+            <li><div class="row"><span class="n">01</span><h3>填模型 Key</h3><span class="tag">自备</span></div><p>填入你自己的云端模型 Key（比如 DeepSeek），它<b>只会保存在本机浏览器里</b>，不会上传。</p></li>
+            <li><div class="row"><span class="n">02</span><h3>导世界书</h3><span class="tag">自备</span></div><p>导入世界书或人物卡，JSON / PNG / ZIP 都可以；人物、场景和物品图片可以跳过。</p></li>
+            <li><div class="row"><span class="n">03</span><h3>写个开场</h3></div><p>选好角色、写下第一句开场白，就能进阅读器；后面怎么发展，都可以由你决定。</p></li>
+          </ol>
+        </section>
+
+        <section class="install" id="landingInstallSection">
+          <div class="install-head">
+            <p class="eyebrow">INSTALL / 主屏幕应用</p>
+            <h2>添加到主屏幕</h2>
+            <p class="sub" id="landingInstallSub">装好后从桌面图标就能全屏横屏打开；首次约 35MB 离线资源下完后，断网也能进标题续玩。</p>
+            <div class="plat" id="landingPlatform">检测到 <b>iPhone · Safari</b></div>
+          </div>
+          <ol class="isteps" id="landingSteps"></ol>
+          <div class="ibtns">
+            <button class="btn on-dark" type="button" id="landingInstallInline"><span data-install-label>安装到主屏幕</span><svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M2.6 7.5h9.2M8.1 3.8l3.7 3.7-3.7 3.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="btn on-dark-ghost" type="button" id="landingCopy">复制链接</button>
+            <button class="btn on-dark-ghost" type="button" id="landingEnterInline">先进去看看</button>
+          </div>
+          <p class="tip"><span>不同手机系统对「主屏幕应用」和浏览器的数据互通处理不太一样。如果装好后发现配置没带过来，可以先在旧页面「设置 → 导出存档备份」，装好再导回去（<b>备份不含模型 Key</b>，需要重填一下）。</span></p>
+        </section>
+
+        <dl class="faq">
+          <div><dt>需要自己准备什么？</dt><dd>一个云端模型 Key，和你自己的世界书或人物卡。这里<b>没有内置现成剧情</b>。</dd></div>
+          <div><dt>这个收费吗？</dt><dd>工具本身不收费、没有内购；调用模型的费用按你的服务商账单来算。</dd></div>
+          <div><dt>数据存在哪？</dt><dd>存档、图鉴、素材和 Key 都存在<b>当前设备的浏览器里</b>。换设备或换浏览器前，记得先导出备份。</dd></div>
+          <div><dt>打开还是旧页面？</dt><dd>新版顶栏会显示「烃 / MOBILE」、离线文件约 800 个。如果看到的还是旧版，可以点旧页的「刷新到最新版」，或者清理该站点数据后重开。</dd></div>
+        </dl>
+
+        <footer class="footer">
+          <span class="fb"><b>烃</b><span>HYDROCARBON</span></span>
+          <span class="build" id="landingBuild">构建加载中…</span>
+          <button class="enter" type="button" id="landingEnterFooter">进入应用 →</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <main id="app" class="app-root">
+    <div class="app-loading"><span class="eyebrow">HYDROCARBON / MOBILE</span><b>正在进入烃…</b></div>
+  </main>
+
+  <div class="cache-card" id="cacheCard" hidden role="status" aria-live="polite">
+    <div class="cache-card-head"><b>首次下载离线资源</b><span data-cache-pct>0%</span></div>
+    <div class="cache-bar"><i data-cache-fill></i></div>
+    <div class="cache-metrics"><span data-cache-size>0.0 / — MB</span><span data-cache-speed>0 KB/s</span></div>
+    <p data-cache-sub>准备下载…</p>
+  </div>
+
+  <div class="update-banner" id="updateBanner" hidden role="status">
+    <span>新版本已就绪</span>
+    <button type="button" class="update-reload" data-update-reload>点击刷新</button>
+    <button type="button" class="update-dismiss" data-update-dismiss aria-label="关闭提示">×</button>
+  </div>
+
+  <div class="rotate-gate" id="rotateGate" role="dialog" aria-modal="true" aria-labelledby="rotateTitle" aria-describedby="rotateDesc">
+    <div class="rotate-card">
+      <div class="rotate-phone" aria-hidden="true"><span></span></div>
+      <span class="eyebrow">HYDROCARBON / NARRATIVE ENGINE</span>
+      <h2 id="rotateTitle">请横屏游玩</h2>
+      <p id="rotateDesc">移动版只提供横屏布局。请把手机旋转为横屏，或点下方按钮尝试全屏并锁定横屏。</p>
+      <div class="rotate-actions">
+        <button type="button" class="btn primary" id="rotateFullscreen">全屏并横屏</button>
+        <button type="button" class="btn" id="rotateContinue">我已横屏，继续</button>
+      </div>
+      <button type="button" class="link-btn" id="rotateRefresh">页面异常 / 仍是旧版？刷新到最新版</button>
+      <small>若已锁定系统方向，请先关闭竖屏锁定再旋转手机。</small>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+  <input type="file" id="backupFile" accept="application/json,.json" hidden>
+  <script type="module" src="/boot.js"></script>
+  <script type="module" src="/app.js"></script>
+  <script type="module" src="/landing.js"></script>
+</body>
+</html>

@@ -1,0 +1,980 @@
+{
+  "schemaVersion": 1,
+  "style": "统一系列：精致写实、略带厚涂质感的游戏物品图标，单一物品居中，正面或轻微 3/4 视角，主体占画面约 78%；米白纸张质感背景（#E8E5DE），青绿色（#2F6D75）与暖橙（#C98A3C）作点缀，柔和简洁的落影；不要文字、汉字、英文字母、数字、边框、水印、人物、手。",
+  "source": "seedream",
+  "size": 512,
+  "generatedAt": "2026-12-20T08:33:08+00:00",
+  "items": [
+    {
+      "id": "food-staple",
+      "name": "主食",
+      "label": "主食",
+      "file": "food-staple.png",
+      "aliases": [
+        "米饭",
+        "面包",
+        "馒头",
+        "饭团",
+        "干粮",
+        "面饼"
+      ],
+      "keywords": [
+        "主食",
+        "饭",
+        "面包",
+        "馒头",
+        "干粮"
+      ],
+      "description": "主食（米饭、面包、馒头、饭团、干粮）",
+      "generic": false
+    },
+    {
+      "id": "snack",
+      "name": "零食",
+      "label": "零食",
+      "file": "snack.png",
+      "aliases": [
+        "饼干",
+        "薯片",
+        "坚果",
+        "点心",
+        "小零食"
+      ],
+      "keywords": [
+        "零食",
+        "饼干",
+        "薯片",
+        "坚果"
+      ],
+      "description": "零食（饼干、薯片、坚果）",
+      "generic": false
+    },
+    {
+      "id": "candy",
+      "name": "糖果",
+      "label": "糖果",
+      "file": "candy.png",
+      "aliases": [
+        "糖",
+        "巧克力",
+        "水果糖",
+        "硬糖"
+      ],
+      "keywords": [
+        "糖果",
+        "糖",
+        "巧克力"
+      ],
+      "description": "糖果、巧克力",
+      "generic": false
+    },
+    {
+      "id": "canned",
+      "name": "罐头",
+      "label": "罐头",
+      "file": "canned.png",
+      "aliases": [
+        "罐头",
+        "午餐肉",
+        "水果罐头",
+        "鱼罐头"
+      ],
+      "keywords": [
+        "罐头",
+        "午餐肉",
+        "罐头食品"
+      ],
+      "description": "罐头食品",
+      "generic": false
+    },
+    {
+      "id": "fruit",
+      "name": "水果",
+      "label": "水果",
+      "file": "fruit.png",
+      "aliases": [
+        "苹果",
+        "橙子",
+        "香蕉",
+        "浆果",
+        "水果"
+      ],
+      "keywords": [
+        "水果",
+        "苹果",
+        "橙子",
+        "香蕉"
+      ],
+      "description": "水果",
+      "generic": false
+    },
+    {
+      "id": "meal",
+      "name": "便当",
+      "label": "便当",
+      "file": "meal.png",
+      "aliases": [
+        "便当",
+        "盒饭",
+        "熟食",
+        "蛋糕",
+        "包子",
+        "套餐"
+      ],
+      "keywords": [
+        "便当",
+        "盒饭",
+        "熟食",
+        "蛋糕",
+        "包子"
+      ],
+      "description": "便当、熟食、蛋糕、包子",
+      "generic": false
+    },
+    {
+      "id": "water",
+      "name": "饮用水",
+      "label": "饮用水",
+      "file": "water.png",
+      "aliases": [
+        "水",
+        "瓶装水",
+        "矿泉水",
+        "饮用水",
+        "水壶"
+      ],
+      "keywords": [
+        "水",
+        "饮用水",
+        "矿泉水",
+        "水壶"
+      ],
+      "description": "饮用水、瓶装水",
+      "generic": false
+    },
+    {
+      "id": "drink",
+      "name": "饮料",
+      "label": "饮料",
+      "file": "drink.png",
+      "aliases": [
+        "汽水",
+        "果汁",
+        "饮料",
+        "苏打水",
+        "功能饮料"
+      ],
+      "keywords": [
+        "饮料",
+        "汽水",
+        "果汁",
+        "苏打"
+      ],
+      "description": "瓶装/罐装饮料、汽水、果汁",
+      "generic": false
+    },
+    {
+      "id": "hot-drink",
+      "name": "热饮",
+      "label": "热饮",
+      "file": "hot-drink.png",
+      "aliases": [
+        "咖啡",
+        "茶",
+        "热饮",
+        "茶包"
+      ],
+      "keywords": [
+        "咖啡",
+        "茶",
+        "热饮"
+      ],
+      "description": "咖啡、茶、热饮",
+      "generic": false
+    },
+    {
+      "id": "alcohol",
+      "name": "酒",
+      "label": "酒",
+      "file": "alcohol.png",
+      "aliases": [
+        "酒",
+        "酒瓶",
+        "烈酒",
+        "啤酒",
+        "葡萄酒"
+      ],
+      "keywords": [
+        "酒",
+        "酒瓶",
+        "啤酒",
+        "葡萄酒"
+      ],
+      "description": "酒瓶、酒",
+      "generic": false
+    },
+    {
+      "id": "medicine",
+      "name": "药品",
+      "label": "药品",
+      "file": "medicine.png",
+      "aliases": [
+        "药",
+        "药片",
+        "胶囊",
+        "止痛药",
+        "退烧药",
+        "药丸",
+        "消炎药",
+        "抗生素"
+      ],
+      "keywords": [
+        "药",
+        "药片",
+        "胶囊",
+        "药丸",
+        "退烧药",
+        "消炎药",
+        "抗生素"
+      ],
+      "description": "药片、胶囊、药品",
+      "generic": false
+    },
+    {
+      "id": "first-aid",
+      "name": "急救包",
+      "label": "急救包",
+      "file": "first-aid.png",
+      "aliases": [
+        "急救包",
+        "绷带",
+        "创可贴",
+        "医疗包",
+        "急救箱",
+        "止血带",
+        "纱布",
+        "碘伏"
+      ],
+      "keywords": [
+        "急救",
+        "绷带",
+        "创可贴",
+        "医疗包",
+        "止血带",
+        "纱布"
+      ],
+      "description": "急救包、绷带、创可贴",
+      "generic": false
+    },
+    {
+      "id": "syringe",
+      "name": "注射器",
+      "label": "注射器",
+      "file": "syringe.png",
+      "aliases": [
+        "注射器",
+        "针管",
+        "试剂",
+        "血清",
+        "针剂"
+      ],
+      "keywords": [
+        "注射器",
+        "针管",
+        "试剂",
+        "血清"
+      ],
+      "description": "注射器、试剂、血清",
+      "generic": false
+    },
+    {
+      "id": "tool",
+      "name": "工具",
+      "label": "工具",
+      "file": "tool.png",
+      "aliases": [
+        "扳手",
+        "螺丝刀",
+        "工具",
+        "钳子",
+        "维修工具",
+        "撬棍"
+      ],
+      "keywords": [
+        "工具",
+        "扳手",
+        "螺丝刀",
+        "撬棍"
+      ],
+      "description": "工具（扳手、螺丝刀）",
+      "generic": false
+    },
+    {
+      "id": "hammer",
+      "name": "锤子",
+      "label": "锤子",
+      "file": "hammer.png",
+      "aliases": [
+        "锤子",
+        "铁锤",
+        "榔头",
+        "木槌"
+      ],
+      "keywords": [
+        "锤子",
+        "铁锤",
+        "榔头"
+      ],
+      "description": "锤子",
+      "generic": false
+    },
+    {
+      "id": "flashlight",
+      "name": "手电筒",
+      "label": "手电筒",
+      "file": "flashlight.png",
+      "aliases": [
+        "手电筒",
+        "电筒",
+        "照明",
+        "头灯"
+      ],
+      "keywords": [
+        "手电筒",
+        "照明",
+        "头灯"
+      ],
+      "description": "手电筒、照明",
+      "generic": false
+    },
+    {
+      "id": "battery",
+      "name": "电池",
+      "label": "电池",
+      "file": "battery.png",
+      "aliases": [
+        "电池",
+        "干电池",
+        "蓄电池",
+        "电芯"
+      ],
+      "keywords": [
+        "电池",
+        "干电池",
+        "电芯"
+      ],
+      "description": "电池",
+      "generic": false
+    },
+    {
+      "id": "lighter",
+      "name": "打火机",
+      "label": "打火机",
+      "file": "lighter.png",
+      "aliases": [
+        "打火机",
+        "火柴",
+        "火种",
+        "点火器"
+      ],
+      "keywords": [
+        "打火机",
+        "火柴",
+        "火种"
+      ],
+      "description": "打火机、火柴",
+      "generic": false
+    },
+    {
+      "id": "document",
+      "name": "文件",
+      "label": "文件",
+      "file": "document.png",
+      "aliases": [
+        "文件",
+        "纸张",
+        "报告",
+        "手抄报告",
+        "笔记",
+        "资料"
+      ],
+      "keywords": [
+        "文件",
+        "纸张",
+        "报告",
+        "资料"
+      ],
+      "description": "文件、纸张、报告",
+      "generic": false
+    },
+    {
+      "id": "card",
+      "name": "证件",
+      "label": "证件",
+      "file": "card.png",
+      "aliases": [
+        "证件",
+        "卡片",
+        "凭证",
+        "通行证",
+        "ID卡",
+        "身份卡",
+        "门卡"
+      ],
+      "keywords": [
+        "证件",
+        "卡片",
+        "凭证",
+        "通行证",
+        "ID卡"
+      ],
+      "description": "证件、卡片、凭证、通行证",
+      "generic": false
+    },
+    {
+      "id": "book",
+      "name": "书",
+      "label": "书",
+      "file": "book.png",
+      "aliases": [
+        "书",
+        "笔记本",
+        "手抄本",
+        "日记",
+        "手册"
+      ],
+      "keywords": [
+        "书",
+        "笔记本",
+        "手抄本",
+        "手册"
+      ],
+      "description": "书、笔记本、手抄本",
+      "generic": false
+    },
+    {
+      "id": "folder",
+      "name": "文件夹",
+      "label": "文件夹",
+      "file": "folder.png",
+      "aliases": [
+        "文件夹",
+        "档案",
+        "档案袋",
+        "资料夹"
+      ],
+      "keywords": [
+        "文件夹",
+        "档案",
+        "资料夹"
+      ],
+      "description": "文件夹、档案袋",
+      "generic": false
+    },
+    {
+      "id": "device",
+      "name": "终端",
+      "label": "终端",
+      "file": "device.png",
+      "aliases": [
+        "终端",
+        "手机",
+        "仪器",
+        "通讯器",
+        "对讲机",
+        "电脑"
+      ],
+      "keywords": [
+        "终端",
+        "手机",
+        "仪器",
+        "通讯器",
+        "电脑"
+      ],
+      "description": "终端、手机、通讯器",
+      "generic": false
+    },
+    {
+      "id": "chip",
+      "name": "芯片",
+      "label": "芯片",
+      "file": "chip.png",
+      "aliases": [
+        "芯片",
+        "电路板",
+        "处理器",
+        "模块"
+      ],
+      "keywords": [
+        "芯片",
+        "电路板",
+        "处理器"
+      ],
+      "description": "芯片、电路板",
+      "generic": false
+    },
+    {
+      "id": "cable",
+      "name": "线缆",
+      "label": "线缆",
+      "file": "cable.png",
+      "aliases": [
+        "线缆",
+        "数据线",
+        "电缆",
+        "电线",
+        "连接线"
+      ],
+      "keywords": [
+        "线缆",
+        "数据线",
+        "电缆"
+      ],
+      "description": "线缆、数据线",
+      "generic": false
+    },
+    {
+      "id": "clothing",
+      "name": "衣物",
+      "label": "衣物",
+      "file": "clothing.png",
+      "aliases": [
+        "外套",
+        "衣服",
+        "衣物",
+        "夹克",
+        "大衣",
+        "制服",
+        "防弹衣",
+        "护甲",
+        "背心",
+        "裤子",
+        "靴子"
+      ],
+      "keywords": [
+        "外套",
+        "衣服",
+        "衣物",
+        "夹克",
+        "防弹衣",
+        "护甲"
+      ],
+      "description": "外套、衣物",
+      "generic": false
+    },
+    {
+      "id": "box",
+      "name": "纸箱",
+      "label": "纸箱",
+      "file": "box.png",
+      "aliases": [
+        "纸箱",
+        "箱子",
+        "包裹",
+        "快递箱",
+        "收纳箱"
+      ],
+      "keywords": [
+        "纸箱",
+        "箱子",
+        "包裹"
+      ],
+      "description": "纸箱、包裹",
+      "generic": true
+    },
+    {
+      "id": "bag",
+      "name": "背包",
+      "label": "背包",
+      "file": "bag.png",
+      "aliases": [
+        "背包",
+        "布袋",
+        "帆布箱",
+        "挎包",
+        "行囊"
+      ],
+      "keywords": [
+        "背包",
+        "布袋",
+        "帆布箱",
+        "行囊"
+      ],
+      "description": "背包、布袋、帆布箱",
+      "generic": false
+    },
+    {
+      "id": "parts",
+      "name": "零件",
+      "label": "零件",
+      "file": "parts.png",
+      "aliases": [
+        "零件",
+        "螺丝",
+        "铁钉",
+        "金属零件",
+        "配件"
+      ],
+      "keywords": [
+        "零件",
+        "螺丝",
+        "铁钉",
+        "配件"
+      ],
+      "description": "金属零件、螺丝、铁钉",
+      "generic": false
+    },
+    {
+      "id": "fabric",
+      "name": "布料",
+      "label": "布料",
+      "file": "fabric.png",
+      "aliases": [
+        "布料",
+        "帆布",
+        "油布",
+        "布匹",
+        "织物"
+      ],
+      "keywords": [
+        "布料",
+        "帆布",
+        "油布",
+        "织物"
+      ],
+      "description": "布料、帆布、油布",
+      "generic": false
+    },
+    {
+      "id": "key",
+      "name": "钥匙",
+      "label": "钥匙",
+      "file": "key.png",
+      "aliases": [
+        "钥匙",
+        "门卡",
+        "钥匙串",
+        "锁匙"
+      ],
+      "keywords": [
+        "钥匙",
+        "门卡",
+        "钥匙串"
+      ],
+      "description": "钥匙、门卡",
+      "generic": false
+    },
+    {
+      "id": "crystal",
+      "name": "结晶",
+      "label": "结晶",
+      "file": "crystal.png",
+      "aliases": [
+        "结晶",
+        "矿石",
+        "源石",
+        "晶体",
+        "晶簇"
+      ],
+      "keywords": [
+        "结晶",
+        "矿石",
+        "源石",
+        "晶体"
+      ],
+      "description": "结晶、矿石、源石",
+      "generic": false
+    },
+    {
+      "id": "weapon-knife",
+      "name": "匕首",
+      "label": "匕首",
+      "file": "weapon-knife.png",
+      "aliases": [
+        "匕首",
+        "短刀",
+        "小刀",
+        "折叠刀",
+        "猎刀",
+        "战术刀",
+        "菜刀"
+      ],
+      "keywords": [
+        "匕首",
+        "短刀",
+        "小刀",
+        "刀",
+        "菜刀"
+      ],
+      "description": "匕首、短刀、折叠刀、猎刀",
+      "generic": false
+    },
+    {
+      "id": "weapon-sword",
+      "name": "长剑",
+      "label": "长剑",
+      "file": "weapon-sword.png",
+      "aliases": [
+        "长剑",
+        "砍刀",
+        "武士刀",
+        "弯刀",
+        "军刀",
+        "开山刀",
+        "长刀"
+      ],
+      "keywords": [
+        "长剑",
+        "砍刀",
+        "武士刀",
+        "弯刀",
+        "军刀",
+        "长刀"
+      ],
+      "description": "长剑、砍刀、武士刀、弯刀",
+      "generic": false
+    },
+    {
+      "id": "weapon-blunt",
+      "name": "棍棒",
+      "label": "棍棒",
+      "file": "weapon-blunt.png",
+      "aliases": [
+        "棍棒",
+        "球棒",
+        "铁管",
+        "警棍",
+        "木棍",
+        "钢管"
+      ],
+      "keywords": [
+        "棍棒",
+        "球棒",
+        "铁管",
+        "警棍",
+        "木棍"
+      ],
+      "description": "棍棒、球棒、铁管、警棍",
+      "generic": false
+    },
+    {
+      "id": "weapon-axe",
+      "name": "斧头",
+      "label": "斧头",
+      "file": "weapon-axe.png",
+      "aliases": [
+        "斧头",
+        "消防斧",
+        "战斧",
+        "手斧",
+        "伐木斧"
+      ],
+      "keywords": [
+        "斧头",
+        "消防斧",
+        "战斧",
+        "手斧",
+        "斧"
+      ],
+      "description": "斧头、消防斧、手斧、战斧",
+      "generic": false
+    },
+    {
+      "id": "weapon-spear",
+      "name": "长矛",
+      "label": "长矛",
+      "file": "weapon-spear.png",
+      "aliases": [
+        "长矛",
+        "长枪",
+        "鱼叉",
+        "三叉戟",
+        "长柄武器"
+      ],
+      "keywords": [
+        "长矛",
+        "鱼叉",
+        "长枪",
+        "长柄武器",
+        "矛"
+      ],
+      "description": "长矛、鱼叉、长柄武器",
+      "generic": false
+    },
+    {
+      "id": "weapon-pistol",
+      "name": "手枪",
+      "label": "手枪",
+      "file": "weapon-pistol.png",
+      "aliases": [
+        "手枪",
+        "左轮",
+        "转轮手枪",
+        "半自动手枪",
+        "信号枪"
+      ],
+      "keywords": [
+        "手枪",
+        "左轮",
+        "转轮手枪",
+        "信号枪"
+      ],
+      "description": "手枪、左轮、信号枪",
+      "generic": false
+    },
+    {
+      "id": "weapon-longgun",
+      "name": "步枪",
+      "label": "步枪",
+      "file": "weapon-longgun.png",
+      "aliases": [
+        "步枪",
+        "霰弹枪",
+        "猎枪",
+        "冲锋枪",
+        "狙击枪",
+        "卡宾枪"
+      ],
+      "keywords": [
+        "步枪",
+        "霰弹枪",
+        "猎枪",
+        "冲锋枪",
+        "狙击枪",
+        "卡宾枪"
+      ],
+      "description": "步枪、霰弹枪、猎枪、冲锋枪",
+      "generic": false
+    },
+    {
+      "id": "weapon-bow",
+      "name": "弓弩",
+      "label": "弓弩",
+      "file": "weapon-bow.png",
+      "aliases": [
+        "弓",
+        "长弓",
+        "反曲弓",
+        "复合弓",
+        "弩",
+        "十字弩"
+      ],
+      "keywords": [
+        "弓",
+        "弩",
+        "弓箭",
+        "十字弩",
+        "反曲弓"
+      ],
+      "description": "弓、反曲弓、十字弩、弩",
+      "generic": false
+    },
+    {
+      "id": "weapon-ammo",
+      "name": "弹药",
+      "label": "弹药",
+      "file": "weapon-ammo.png",
+      "aliases": [
+        "子弹",
+        "弹药",
+        "弹匣",
+        "箭矢",
+        "箭袋",
+        "弹壳",
+        "手枪弹",
+        "步枪弹",
+        "霰弹",
+        "弩箭",
+        "箭"
+      ],
+      "keywords": [
+        "子弹",
+        "弹药",
+        "弹匣",
+        "箭矢",
+        "箭袋",
+        "手枪弹",
+        "步枪弹",
+        "霰弹",
+        "弩箭",
+        "箭"
+      ],
+      "description": "子弹、弹匣、箭矢、弹药盒",
+      "generic": false
+    },
+    {
+      "id": "weapon-explosive",
+      "name": "爆炸物",
+      "label": "爆炸物",
+      "file": "weapon-explosive.png",
+      "aliases": [
+        "手雷",
+        "炸药",
+        "燃烧瓶",
+        "地雷",
+        "炸弹",
+        "雷管"
+      ],
+      "keywords": [
+        "手雷",
+        "炸药",
+        "燃烧瓶",
+        "地雷",
+        "炸弹",
+        "雷管"
+      ],
+      "description": "手雷、炸药、燃烧瓶、地雷",
+      "generic": false
+    },
+    {
+      "id": "weapon-shield",
+      "name": "盾牌",
+      "label": "盾牌",
+      "file": "weapon-shield.png",
+      "aliases": [
+        "盾牌",
+        "防暴盾",
+        "圆盾",
+        "塔盾",
+        "护盾"
+      ],
+      "keywords": [
+        "盾牌",
+        "防暴盾",
+        "圆盾",
+        "塔盾",
+        "盾"
+      ],
+      "description": "盾牌、防暴盾、圆盾",
+      "generic": false
+    },
+    {
+      "id": "weapon-energy",
+      "name": "能量武器",
+      "label": "能量武器",
+      "file": "weapon-energy.png",
+      "aliases": [
+        "能量枪",
+        "激光枪",
+        "电击器",
+        "电击枪",
+        "电棍",
+        "等离子武器",
+        "激光剑",
+        "等离子枪"
+      ],
+      "keywords": [
+        "能量枪",
+        "激光枪",
+        "电击器",
+        "电击枪",
+        "电棍",
+        "等离子武器",
+        "激光剑",
+        "等离子枪"
+      ],
+      "description": "能量枪、激光枪、电击器、电棍",
+      "generic": false
+    }
+  ]
+}

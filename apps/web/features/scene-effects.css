@@ -1,0 +1,336 @@
+/* 场景级阅读反馈（docs/scene-effects.md）
+ * 覆盖层挂在 .hud-v3-shell 内、z-index:2：在场景背景/阅读器之上，状态卡/弹窗/顶栏之下；pointer-events:none。
+ * 环境遮罩：cold / heat / rain / dust / dark / fire / alarm；事件震动：quake / impact / explosion / gunshot。
+ * 尊重 prefers-reduced-motion：只保留静态边框遮罩，不播放震动/闪白/呼吸动画。
+ */
+
+.scene-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none !important;
+  overflow: hidden;
+  isolation: isolate;
+  --scene-shake-amp: 10px;
+  --scene-shake-dur: 1.2s;
+}
+.scene-fx__vignette,
+.scene-fx__texture,
+.scene-fx__flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none !important;
+}
+/* 环境遮罩统一包在 ambient 包装层里：切换时先淡出旧环境、再淡入新环境，避免硬切。 */
+.scene-fx__ambient {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none !important;
+  transition: opacity 1.05s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.scene-fx.is-active .scene-fx__ambient { opacity: 1; }
+.scene-fx.is-active.is-switching .scene-fx__ambient {
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+.scene-fx__vignette,
+.scene-fx__texture {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+/* 2026-12-20：遮罩整体减淡（约为原来的 55%–60%），只留氛围不抢画面。 */
+.scene-fx.is-active .scene-fx__vignette { opacity: 0.56; }
+.scene-fx.is-active .scene-fx__texture { opacity: 0.4; }
+.scene-fx__texture { background-repeat: no-repeat; mix-blend-mode: screen; }
+.scene-fx__flash { z-index: 2; opacity: 0; }
+
+/* ---- cold：低温 / 结霜边缘（四角冰晶蕨叶 + 冰霜噪声 + 冷色暗角） ---- */
+.scene-fx[data-mask="cold"] .scene-fx__vignette {
+  background:
+    radial-gradient(ellipse 124% 114% at 50% 50%, rgba(176, 222, 255, 0) 48%, rgba(142, 200, 238, 0.14) 76%, rgba(206, 238, 255, 0.4) 100%),
+    linear-gradient(180deg, rgba(190, 228, 252, 0.16) 0%, rgba(190, 228, 252, 0) 14%, rgba(190, 228, 252, 0) 86%, rgba(190, 228, 252, 0.16) 100%);
+  box-shadow:
+    inset 0 0 150px 30px rgba(160, 212, 245, 0.34),
+    inset 0 0 40px 6px rgba(232, 249, 255, 0.48);
+  animation: scene-cold-breathe 7.5s ease-in-out infinite;
+}
+.scene-fx[data-mask="cold"] .scene-fx__texture {
+  background-image:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22480%22%20height%3D%22480%22%20viewBox%3D%220%200%20480%20480%22%3E%3Cdefs%3E%3Cg%20id%3D%22fern%22%20fill%3D%22none%22%20stroke%3D%22%23eefbff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L196%2092%22%20stroke-width%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M26%2014%20L60%202%20M48%2024%20L96%206%20M72%2036%20L126%2020%20M98%2048%20L148%2036%20M126%2061%20L164%2058%20M152%2075%20L178%2086%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M64%2032%20L78%2058%20M92%2046%20L108%2074%20M120%2060%20L134%2088%20M146%2074%20L156%20100%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M4%2030%20L154%2098%20M12%2064%20L124%20124%20M10%20100%20L88%20146%22%20stroke-width%3D%221.1%22%20opacity%3D%22.72%22%2F%3E%3Cpath%20d%3D%22M0%200%20L96%20156%20M24%208%20L126%2076%22%20stroke-width%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M34%2022%20L22%2054%20M52%2032%20L44%2068%20M78%2048%20L70%2082%20M98%2058%20L94%2096%20M120%2072%20L120%20104%22%20stroke-width%3D%221.1%22%2F%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%22104%22%20r%3D%221.6%22%20fill%3D%22%23f2fdff%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%2272%22%20r%3D%221.2%22%20fill%3D%22%23f2fdff%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22132%22%20r%3D%221.3%22%20fill%3D%22%23f2fdff%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cuse%20href%3D%22%23fern%22%2F%3E%3Cuse%20href%3D%22%23fern%22%20transform%3D%22translate%28480%200%29%20scale%28-1%201%29%22%2F%3E%3Cuse%20href%3D%22%23fern%22%20transform%3D%22translate%280%20480%29%20scale%281%20-1%29%22%2F%3E%3Cuse%20href%3D%22%23fern%22%20transform%3D%22translate%28480%20480%29%20rotate%28180%29%22%2F%3E%3C%2Fsvg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.034 .05' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .87  0 0 0 0 .96  0 0 0 0 1  0 0 0 1.5 -.64'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23f)'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 420px 420px;
+  background-position: center, center;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 82% 80% at 50% 50%, transparent 46%, rgba(0, 0, 0, 0.5) 74%, #000 96%);
+  mask-image: radial-gradient(ellipse 82% 80% at 50% 50%, transparent 46%, rgba(0, 0, 0, 0.5) 74%, #000 96%);
+  opacity: 0;
+}
+.scene-fx.is-active[data-mask="cold"] .scene-fx__texture { opacity: 0.42; }
+
+/* ---- heat：高温 / 热浪边缘 ---- */
+.scene-fx[data-mask="heat"] .scene-fx__vignette {
+  background:
+    radial-gradient(ellipse 118% 110% at 50% 54%, rgba(255, 190, 120, 0) 42%, rgba(255, 146, 74, 0.16) 70%, rgba(255, 118, 48, 0.42) 100%),
+    linear-gradient(0deg, rgba(255, 132, 56, 0.34) 0%, rgba(255, 132, 56, 0) 26%, rgba(255, 170, 96, 0) 82%, rgba(255, 170, 96, 0.16) 100%);
+  box-shadow:
+    inset 0 0 170px 30px rgba(255, 130, 54, 0.32),
+    inset 0 -70px 110px -30px rgba(255, 120, 40, 0.5);
+  animation: scene-heat-flicker 4.8s ease-in-out infinite;
+}
+.scene-fx[data-mask="heat"] .scene-fx__texture {
+  background-image:
+    radial-gradient(ellipse 70% 56% at 50% 108%, rgba(255, 156, 74, 0.68), rgba(255, 120, 40, 0) 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .04' numOctaves='3' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .63  0 0 0 0 .3  0 0 0 1.6 -.74'/%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23h)'/%3E%3C/svg%3E");
+  background-size: 100% 70%, 360px 360px;
+  background-position: center bottom, center;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, transparent 46%, #000 94%);
+  mask-image: radial-gradient(ellipse 78% 76% at 50% 50%, transparent 46%, #000 94%);
+  opacity: 0;
+}
+.scene-fx.is-active[data-mask="heat"] .scene-fx__texture { opacity: 0.36; }
+
+/* ---- rain：雨幕 / 冷雨边缘 ---- */
+.scene-fx[data-mask="rain"] .scene-fx__vignette {
+  background:
+    radial-gradient(ellipse 122% 112% at 50% 50%, rgba(150, 188, 214, 0) 46%, rgba(92, 132, 160, 0.22) 76%, rgba(28, 52, 72, 0.62) 100%),
+    linear-gradient(180deg, rgba(120, 158, 186, 0.22), rgba(120, 158, 186, 0) 22%, rgba(120, 158, 186, 0) 78%, rgba(120, 158, 186, 0.22));
+  box-shadow: inset 0 0 150px 28px rgba(52, 86, 112, 0.46);
+}
+.scene-fx[data-mask="rain"] .scene-fx__texture {
+  background-image:
+    repeating-linear-gradient(104deg, rgba(206, 232, 248, 0) 0 18px, rgba(206, 232, 248, 0.34) 18px 19.5px, rgba(206, 232, 248, 0) 19.5px 44px, rgba(206, 232, 248, 0.18) 44px 45px, rgba(206, 232, 248, 0) 45px 72px),
+    repeating-linear-gradient(102deg, rgba(206, 232, 248, 0) 0 26px, rgba(206, 232, 248, 0.2) 26px 27px, rgba(206, 232, 248, 0) 27px 60px);
+  background-size: 180px 180px, 260px 260px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, transparent 42%, #000 92%);
+  mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, transparent 42%, #000 92%);
+  opacity: 0;
+  animation: scene-rain-drift 1.6s linear infinite;
+}
+.scene-fx.is-active[data-mask="rain"] .scene-fx__texture { opacity: 0.30; }
+
+/* ---- dust：尘雾 / 沙尘边缘 ---- */
+.scene-fx[data-mask="dust"] .scene-fx__vignette {
+  background:
+    radial-gradient(ellipse 120% 112% at 50% 50%, rgba(198, 174, 138, 0) 44%, rgba(172, 142, 100, 0.24) 74%, rgba(132, 102, 64, 0.56) 100%),
+    linear-gradient(180deg, rgba(182, 152, 112, 0.28), rgba(182, 152, 112, 0) 24%, rgba(182, 152, 112, 0) 76%, rgba(182, 152, 112, 0.28));
+  box-shadow: inset 0 0 160px 30px rgba(150, 122, 84, 0.46);
+  animation: scene-dust-drift 9s ease-in-out infinite;
+}
+.scene-fx[data-mask="dust"] .scene-fx__texture {
+  background-image:
+    radial-gradient(ellipse 58% 46% at 12% 88%, rgba(206, 180, 140, 0.55), rgba(206, 180, 140, 0) 72%),
+    radial-gradient(ellipse 52% 42% at 88% 14%, rgba(206, 180, 140, 0.48), rgba(206, 180, 140, 0) 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='380' height='380' viewBox='0 0 380 380'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .03' numOctaves='3' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .84  0 0 0 0 .74  0 0 0 0 .58  0 0 0 1.45 -.62'/%3E%3C/filter%3E%3Crect width='380' height='380' filter='url(%23d)'/%3E%3C/svg%3E");
+  background-size: 78% 78%, 78% 78%, 380px 380px;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, transparent 48%, #000 94%);
+  mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, transparent 48%, #000 94%);
+  opacity: 0;
+}
+.scene-fx.is-active[data-mask="dust"] .scene-fx__texture { opacity: 0.40; }
+
+/* ---- dark：断电 / 暗场边缘 ---- */
+.scene-fx[data-mask="dark"] .scene-fx__vignette {
+  background:
+    radial-gradient(ellipse 108% 100% at 50% 50%, rgba(2, 5, 8, 0) 34%, rgba(2, 5, 8, 0.46) 74%, rgba(1, 3, 5, 0.9) 100%),
+    linear-gradient(180deg, rgba(2, 5, 8, 0.4), rgba(2, 5, 8, 0) 26%, rgba(2, 5, 8, 0) 74%, rgba(2, 5, 8, 0.4));
+  box-shadow: inset 0 0 190px 46px rgba(0, 0, 0, 0.7);
+}
+.scene-fx[data-mask="dark"] .scene-fx__texture {
+  background-image:
+    radial-gradient(ellipse 64% 58% at 50% 44%, rgba(110, 138, 160, 0.16), rgba(110, 138, 160, 0) 70%),
+    repeating-linear-gradient(0deg, rgba(150, 190, 220, 0.05) 0 1px, rgba(150, 190, 220, 0) 1px 4px);
+  background-size: 100% 100%, 100% 100%;
+  opacity: 0;
+}
+.scene-fx.is-active[data-mask="dark"] .scene-fx__texture { opacity: 0.36; }
+
+/* ---- fire：火场 / 火光边缘 ---- */
+.scene-fx[data-mask="fire"] .scene-fx__vignette {
+  background:
+    radial-gradient(ellipse 118% 112% at 50% 58%, rgba(255, 170, 90, 0) 40%, rgba(255, 108, 40, 0.2) 70%, rgba(190, 52, 16, 0.58) 100%),
+    linear-gradient(0deg, rgba(255, 104, 32, 0.48) 0%, rgba(255, 104, 32, 0) 32%, rgba(255, 150, 60, 0) 78%, rgba(255, 160, 80, 0.18) 100%);
+  box-shadow:
+    inset 0 0 180px 40px rgba(180, 46, 12, 0.46),
+    inset 0 -90px 130px -34px rgba(255, 110, 34, 0.62);
+  animation: scene-fire-flicker 3.4s ease-in-out infinite;
+}
+.scene-fx[data-mask="fire"] .scene-fx__texture {
+  background-image:
+    radial-gradient(circle at 16% 86%, rgba(255, 188, 108, 0.75) 0 1.6px, rgba(255, 160, 80, 0) 4px),
+    radial-gradient(circle at 74% 78%, rgba(255, 196, 120, 0.65) 0 1.2px, rgba(255, 160, 80, 0) 3.6px),
+    radial-gradient(circle at 34% 92%, rgba(255, 180, 98, 0.6) 0 2px, rgba(255, 160, 80, 0) 5px),
+    radial-gradient(circle at 88% 90%, rgba(255, 202, 130, 0.6) 0 1.4px, rgba(255, 160, 80, 0) 4px),
+    radial-gradient(ellipse 64% 44% at 50% 104%, rgba(255, 138, 52, 0.72), rgba(255, 110, 34, 0) 72%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.016 .05' numOctaves='3' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .5  0 0 0 0 .2  0 0 0 1.7 -.8'/%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23f)'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 68%, 360px 360px;
+  background-position: center, center, center, center, center bottom, center;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 82% 80% at 50% 50%, transparent 46%, #000 94%);
+  mask-image: radial-gradient(ellipse 82% 80% at 50% 50%, transparent 46%, #000 94%);
+  opacity: 0;
+}
+.scene-fx.is-active[data-mask="fire"] .scene-fx__texture { opacity: 0.42; }
+
+/* ---- alarm：警报 / 红色警示边缘 ---- */
+.scene-fx[data-mask="alarm"] .scene-fx__vignette {
+  background:
+    radial-gradient(ellipse 118% 112% at 50% 50%, rgba(255, 84, 64, 0) 46%, rgba(220, 46, 36, 0.2) 74%, rgba(156, 18, 14, 0.56) 100%),
+    linear-gradient(180deg, rgba(220, 46, 36, 0.3) 0%, rgba(220, 46, 36, 0) 18%, rgba(220, 46, 36, 0) 82%, rgba(220, 46, 36, 0.3) 100%);
+  box-shadow:
+    inset 0 0 160px 30px rgba(200, 32, 26, 0.4),
+    inset 0 0 0 2px rgba(255, 92, 72, 0.5);
+  animation: scene-alarm-pulse 1.7s ease-in-out infinite;
+}
+.scene-fx[data-mask="alarm"] .scene-fx__texture {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 130, 110, 0.11) 0 1px, rgba(255, 130, 110, 0) 1px 5px),
+    radial-gradient(ellipse 64% 58% at 50% 50%, rgba(255, 80, 64, 0.12), rgba(255, 80, 64, 0) 72%);
+  background-size: 100% 100%, 100% 100%;
+  opacity: 0;
+}
+.scene-fx.is-active[data-mask="alarm"] .scene-fx__texture { opacity: 0.26; }
+
+/* ---- 震动：作用在场景背景（.vl-shell）与阅读器面板，不动顶栏/状态卡/弹窗 ---- */
+body[class*="scene-shake-"] .vl-shell,
+body[class*="scene-shake-"] .hud-v3-reader { will-change: transform; }
+
+body.scene-shake-quake .vl-shell { animation: scene-quake-bg var(--scene-shake-dur, 1.32s) cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+body.scene-shake-quake .hud-v3-reader { animation: scene-quake-panel var(--scene-shake-dur, 1.32s) cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+body.scene-shake-impact .vl-shell { animation: scene-impact-bg var(--scene-shake-dur, 0.54s) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+body.scene-shake-impact .hud-v3-reader { animation: scene-impact-panel var(--scene-shake-dur, 0.54s) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+body.scene-shake-explosion .vl-shell { animation: scene-explosion-bg var(--scene-shake-dur, 1.32s) cubic-bezier(0.16, 0.84, 0.24, 1) both; }
+body.scene-shake-explosion .hud-v3-reader { animation: scene-explosion-panel var(--scene-shake-dur, 1.32s) cubic-bezier(0.16, 0.84, 0.24, 1) both; }
+body.scene-shake-gunshot .vl-shell { animation: scene-gunshot-bg var(--scene-shake-dur, 0.32s) ease-out both; }
+body.scene-shake-gunshot .hud-v3-reader { animation: scene-gunshot-panel var(--scene-shake-dur, 0.32s) ease-out both; }
+
+/* 闪白：独立于遮罩，因此没有环境遮罩时也能看到短暂冲击 */
+body.scene-flash-impact .scene-fx__flash { background: radial-gradient(ellipse 70% 60% at 50% 54%, rgba(255, 246, 230, 0.72), rgba(255, 238, 214, 0) 72%); animation: scene-flash-soft 0.5s ease-out both; }
+body.scene-flash-gunshot .scene-fx__flash { background: radial-gradient(ellipse 56% 48% at 50% 48%, rgba(255, 242, 218, 0.66), rgba(255, 238, 214, 0) 70%); animation: scene-flash-soft 0.36s ease-out both; }
+body.scene-flash-quake .scene-fx__flash { background: linear-gradient(180deg, rgba(208, 186, 148, 0.34), rgba(208, 186, 148, 0) 42%, rgba(208, 186, 148, 0.2)); animation: scene-flash-soft 0.7s ease-out both; }
+body.scene-flash-explosion .scene-fx__flash { background: radial-gradient(ellipse 78% 66% at 50% 54%, rgba(255, 240, 202, 0.92), rgba(255, 162, 72, 0.64) 30%, rgba(255, 110, 36, 0.16) 58%, rgba(255, 110, 36, 0) 76%); animation: scene-flash-strong 0.85s ease-out both; }
+
+@keyframes scene-cold-breathe {
+  0%, 100% { opacity: 0.58; }
+  50% { opacity: 0.42; }
+}
+@keyframes scene-heat-flicker {
+  0%, 100% { opacity: 0.56; }
+  28% { opacity: 0.48; }
+  52% { opacity: 0.54; }
+  74% { opacity: 0.44; }
+}
+@keyframes scene-rain-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 180px, 0 260px; }
+}
+@keyframes scene-dust-drift {
+  0%, 100% { opacity: 0.58; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.48; transform: translate3d(0, -6px, 0); }
+}
+@keyframes scene-fire-flicker {
+  0%, 100% { opacity: 0.58; }
+  18% { opacity: 0.46; }
+  36% { opacity: 0.54; }
+  58% { opacity: 0.44; }
+  80% { opacity: 0.50; }
+}
+@keyframes scene-alarm-pulse {
+  0%, 100% { opacity: 0.56; }
+  50% { opacity: 0.30; }
+}
+@keyframes scene-flash-soft {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes scene-flash-strong {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  30% { opacity: 0.6; }
+  100% { opacity: 0; }
+}
+
+@keyframes scene-quake-bg {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.02); }
+  6% { transform: translate3d(calc(var(--scene-shake-amp) * -1), calc(var(--scene-shake-amp) * 0.55), 0) rotate(-0.55deg) scale(1.035); }
+  13% { transform: translate3d(calc(var(--scene-shake-amp) * 0.86), calc(var(--scene-shake-amp) * -0.42), 0) rotate(0.42deg) scale(1.03); }
+  21% { transform: translate3d(calc(var(--scene-shake-amp) * -0.68), calc(var(--scene-shake-amp) * 0.34), 0) rotate(-0.34deg) scale(1.03); }
+  29% { transform: translate3d(calc(var(--scene-shake-amp) * 0.56), calc(var(--scene-shake-amp) * -0.24), 0) rotate(0.28deg) scale(1.026); }
+  38% { transform: translate3d(calc(var(--scene-shake-amp) * -0.42), calc(var(--scene-shake-amp) * 0.2), 0) rotate(-0.2deg) scale(1.024); }
+  48% { transform: translate3d(calc(var(--scene-shake-amp) * 0.3), calc(var(--scene-shake-amp) * -0.14), 0) rotate(0.14deg) scale(1.022); }
+  60% { transform: translate3d(calc(var(--scene-shake-amp) * -0.18), calc(var(--scene-shake-amp) * 0.1), 0) rotate(-0.08deg) scale(1.02); }
+  72% { transform: translate3d(calc(var(--scene-shake-amp) * 0.1), calc(var(--scene-shake-amp) * -0.06), 0) rotate(0.05deg) scale(1.02); }
+  85% { transform: translate3d(calc(var(--scene-shake-amp) * -0.04), 0, 0) rotate(-0.02deg) scale(1.02); }
+}
+@keyframes scene-quake-panel {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  6% { transform: translate3d(calc(var(--scene-shake-amp) * -0.72), calc(var(--scene-shake-amp) * 0.42), 0) rotate(-0.4deg); }
+  13% { transform: translate3d(calc(var(--scene-shake-amp) * 0.64), calc(var(--scene-shake-amp) * -0.34), 0) rotate(0.32deg); }
+  21% { transform: translate3d(calc(var(--scene-shake-amp) * -0.48), calc(var(--scene-shake-amp) * 0.26), 0) rotate(-0.26deg); }
+  29% { transform: translate3d(calc(var(--scene-shake-amp) * 0.36), calc(var(--scene-shake-amp) * -0.18), 0) rotate(0.2deg); }
+  38% { transform: translate3d(calc(var(--scene-shake-amp) * -0.24), calc(var(--scene-shake-amp) * 0.12), 0) rotate(-0.14deg); }
+  48% { transform: translate3d(calc(var(--scene-shake-amp) * 0.16), calc(var(--scene-shake-amp) * -0.08), 0) rotate(0.1deg); }
+  60% { transform: translate3d(calc(var(--scene-shake-amp) * -0.08), calc(var(--scene-shake-amp) * 0.05), 0) rotate(-0.05deg); }
+  75% { transform: translate3d(calc(var(--scene-shake-amp) * 0.03), 0, 0); }
+}
+@keyframes scene-impact-bg {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.02); }
+  12% { transform: translate3d(calc(var(--scene-shake-amp) * -1), calc(var(--scene-shake-amp) * 0.35), 0) rotate(-0.4deg) scale(1.03); }
+  34% { transform: translate3d(calc(var(--scene-shake-amp) * 0.72), calc(var(--scene-shake-amp) * -0.22), 0) rotate(0.26deg) scale(1.025); }
+  58% { transform: translate3d(calc(var(--scene-shake-amp) * -0.36), calc(var(--scene-shake-amp) * 0.12), 0) rotate(-0.12deg) scale(1.022); }
+  80% { transform: translate3d(calc(var(--scene-shake-amp) * 0.12), 0, 0) rotate(0.04deg) scale(1.02); }
+}
+@keyframes scene-impact-panel {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  12% { transform: translate3d(calc(var(--scene-shake-amp) * -0.8), calc(var(--scene-shake-amp) * 0.28), 0) rotate(-0.28deg); }
+  34% { transform: translate3d(calc(var(--scene-shake-amp) * 0.56), calc(var(--scene-shake-amp) * -0.18), 0) rotate(0.18deg); }
+  58% { transform: translate3d(calc(var(--scene-shake-amp) * -0.26), calc(var(--scene-shake-amp) * 0.1), 0) rotate(-0.08deg); }
+  80% { transform: translate3d(calc(var(--scene-shake-amp) * 0.08), 0, 0); }
+}
+@keyframes scene-explosion-bg {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.02); }
+  5% { transform: translate3d(calc(var(--scene-shake-amp) * -1), calc(var(--scene-shake-amp) * 0.6), 0) rotate(-0.8deg) scale(1.05); }
+  11% { transform: translate3d(calc(var(--scene-shake-amp) * 0.9), calc(var(--scene-shake-amp) * -0.5), 0) rotate(0.6deg) scale(1.045); }
+  18% { transform: translate3d(calc(var(--scene-shake-amp) * -0.72), calc(var(--scene-shake-amp) * 0.36), 0) rotate(-0.46deg) scale(1.04); }
+  26% { transform: translate3d(calc(var(--scene-shake-amp) * 0.56), calc(var(--scene-shake-amp) * -0.28), 0) rotate(0.36deg) scale(1.034); }
+  36% { transform: translate3d(calc(var(--scene-shake-amp) * -0.42), calc(var(--scene-shake-amp) * 0.2), 0) rotate(-0.26deg) scale(1.03); }
+  48% { transform: translate3d(calc(var(--scene-shake-amp) * 0.3), calc(var(--scene-shake-amp) * -0.14), 0) rotate(0.18deg) scale(1.026); }
+  62% { transform: translate3d(calc(var(--scene-shake-amp) * -0.18), calc(var(--scene-shake-amp) * 0.08), 0) rotate(-0.1deg) scale(1.022); }
+  78% { transform: translate3d(calc(var(--scene-shake-amp) * 0.08), 0, 0) rotate(0.04deg) scale(1.02); }
+}
+@keyframes scene-explosion-panel {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  5% { transform: translate3d(calc(var(--scene-shake-amp) * -0.7), calc(var(--scene-shake-amp) * 0.42), 0) rotate(-0.56deg); }
+  11% { transform: translate3d(calc(var(--scene-shake-amp) * 0.64), calc(var(--scene-shake-amp) * -0.36), 0) rotate(0.44deg); }
+  18% { transform: translate3d(calc(var(--scene-shake-amp) * -0.5), calc(var(--scene-shake-amp) * 0.26), 0) rotate(-0.32deg); }
+  26% { transform: translate3d(calc(var(--scene-shake-amp) * 0.38), calc(var(--scene-shake-amp) * -0.18), 0) rotate(0.24deg); }
+  36% { transform: translate3d(calc(var(--scene-shake-amp) * -0.26), calc(var(--scene-shake-amp) * 0.12), 0) rotate(-0.16deg); }
+  48% { transform: translate3d(calc(var(--scene-shake-amp) * 0.18), calc(var(--scene-shake-amp) * -0.08), 0) rotate(0.1deg); }
+  62% { transform: translate3d(calc(var(--scene-shake-amp) * -0.1), calc(var(--scene-shake-amp) * 0.05), 0) rotate(-0.06deg); }
+  78% { transform: translate3d(calc(var(--scene-shake-amp) * 0.04), 0, 0); }
+}
+@keyframes scene-gunshot-bg {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.02); }
+  18% { transform: translate3d(calc(var(--scene-shake-amp) * -1), calc(var(--scene-shake-amp) * 0.35), 0) rotate(-0.18deg) scale(1.026); }
+  42% { transform: translate3d(calc(var(--scene-shake-amp) * 0.62), calc(var(--scene-shake-amp) * -0.18), 0) rotate(0.12deg) scale(1.022); }
+  70% { transform: translate3d(calc(var(--scene-shake-amp) * -0.24), 0, 0) rotate(-0.05deg) scale(1.02); }
+}
+@keyframes scene-gunshot-panel {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(calc(var(--scene-shake-amp) * -0.72), calc(var(--scene-shake-amp) * 0.24), 0) rotate(-0.12deg); }
+  42% { transform: translate3d(calc(var(--scene-shake-amp) * 0.42), calc(var(--scene-shake-amp) * -0.12), 0) rotate(0.08deg); }
+  70% { transform: translate3d(calc(var(--scene-shake-amp) * -0.16), 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-fx__ambient { transition: none !important; }
+  .scene-fx__vignette,
+  .scene-fx[data-mask] .scene-fx__vignette,
+  .scene-fx[data-mask] .scene-fx__texture { animation: none !important; }
+  body[class*="scene-shake-"] .vl-shell,
+  body[class*="scene-shake-"] .hud-v3-reader { animation: none !important; transform: none !important; }
+  body[class*="scene-flash-"] .scene-fx__flash { animation: none !important; opacity: 0 !important; }
+}

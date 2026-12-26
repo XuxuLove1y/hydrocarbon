@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 2,
+  "description": "通用人物剪影立绘与通用头像（10 个年龄/性别槽位）。Seedream 逆光深色剪影（整人统一深炭黑/近黑，外缘极细冷白轮廓；头/颈/肩/臂/手/腿/脚清晰），按年龄/性别槽位选择；无头像角色使用同槽位 512 头像。",
+  "style": "通用、不指向具体角色的逆光人形剪影：整人统一深炭黑/近黑，仅外缘极细冷白轮廓；自然站姿、现代衣装、头/颈/肩/双臂/双手/双腿/双脚完整；无浅色脸/纸人/木偶/纸艺感、无发光幽灵、无几何抽象、无背景光晕、无文字。",
+  "source": "seedream-human",
+  "generatedAt": "2026-12-24T07:03:45Z",
+  "variants": [
+    {
+      "id": "child-male",
+      "label": "幼年·男",
+      "age": "child",
+      "gender": "male",
+      "file": "stage-silhouette-child-male.webp",
+      "avatar": "avatars/stage-avatar-child-male.webp"
+    },
+    {
+      "id": "child-female",
+      "label": "幼年·女",
+      "age": "child",
+      "gender": "female",
+      "file": "stage-silhouette-child-female.webp",
+      "avatar": "avatars/stage-avatar-child-female.webp"
+    },
+    {
+      "id": "teen-male",
+      "label": "少年·男",
+      "age": "teen",
+      "gender": "male",
+      "file": "stage-silhouette-teen-male.webp",
+      "avatar": "avatars/stage-avatar-teen-male.webp"
+    },
+    {
+      "id": "teen-female",
+      "label": "少年·女",
+      "age": "teen",
+      "gender": "female",
+      "file": "stage-silhouette-teen-female.webp",
+      "avatar": "avatars/stage-avatar-teen-female.webp"
+    },
+    {
+      "id": "young-male",
+      "label": "青年·男",
+      "age": "young",
+      "gender": "male",
+      "file": "stage-silhouette-young-male.webp",
+      "avatar": "avatars/stage-avatar-young-male.webp"
+    },
+    {
+      "id": "young-female",
+      "label": "青年·女",
+      "age": "young",
+      "gender": "female",
+      "file": "stage-silhouette-young-female.webp",
+      "avatar": "avatars/stage-avatar-young-female.webp"
+    },
+    {
+      "id": "middle-male",
+      "label": "中年·男",
+      "age": "middle",
+      "gender": "male",
+      "file": "stage-silhouette-middle-male.webp",
+      "avatar": "avatars/stage-avatar-middle-male.webp"
+    },
+    {
+      "id": "middle-female",
+      "label": "中年·女",
+      "age": "middle",
+      "gender": "female",
+      "file": "stage-silhouette-middle-female.webp",
+      "avatar": "avatars/stage-avatar-middle-female.webp"
+    },
+    {
+      "id": "elder-male",
+      "label": "老年·男",
+      "age": "elder",
+      "gender": "male",
+      "file": "stage-silhouette-elder-male.webp",
+      "avatar": "avatars/stage-avatar-elder-male.webp"
+    },
+    {
+      "id": "elder-female",
+      "label": "老年·女",
+      "age": "elder",
+      "gender": "female",
+      "file": "stage-silhouette-elder-female.webp",
+      "avatar": "avatars/stage-avatar-elder-female.webp"
+    }
+  ]
+}

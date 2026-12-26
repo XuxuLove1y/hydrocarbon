@@ -1,0 +1,234 @@
+/* 烃 / 移动版 — AI 用量与价格设置面板（仅横屏；作用域 .m-pricing-*）。
+   与 app.css 的暖纸卡片、深青强调色对齐；面板自身限高并在内部滚动，避免 844×390 下被裁切。 */
+
+.m-pricing-host { margin-top: 12px; min-width: 0; }
+
+.m-pricing-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  max-height: calc(100dvh - var(--topbar-h, 50px) - env(safe-area-inset-top, 0px) - 18px);
+  overflow: hidden;
+  padding: 10px 14px 9px;
+}
+
+/* ---------- 头部：标题 + 当前价格摘要 ---------- */
+.m-pricing-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.m-pricing-head-copy { flex: 0 1 auto; min-width: 0; }
+.m-pricing-head .panel-tag { margin-bottom: 3px; }
+.m-pricing-head h2 { margin: 0 0 1px; font: 600 13px/1.25 var(--ui); letter-spacing: .02em; }
+.m-pricing-sub { margin: 0; color: #817b72; font: 400 9.5px/1.45 var(--ui); }
+.m-pricing-summary {
+  flex: 1 1 46%;
+  min-width: 0;
+  max-width: 66%;
+  padding: 5px 9px;
+  border: 1px solid rgba(47, 109, 117, .16);
+  border-radius: 10px;
+  background: rgba(47, 109, 117, .055);
+  color: #3f5f63;
+  font: 600 9.5px/1.45 var(--ui);
+  text-align: right;
+  overflow-wrap: anywhere;
+  align-self: center;
+}
+.m-pricing-summary[data-pricing="unset"] {
+  border-color: rgba(37, 36, 35, .1);
+  background: rgba(255, 253, 248, .62);
+  color: #756f67;
+  font-weight: 500;
+}
+
+/* ---------- 主体：内部滚动区，两列布局 ---------- */
+.m-pricing-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(37, 36, 35, .2) transparent;
+}
+.m-pricing-scroll::-webkit-scrollbar { width: 5px; }
+.m-pricing-scroll::-webkit-scrollbar-thumb { background: rgba(37, 36, 35, .18); border-radius: 999px; }
+.m-pricing-scroll::-webkit-scrollbar-track { background: transparent; }
+
+.m-pricing-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .96fr);
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+}
+
+/* ---------- 左列：计价方式、字段、名称、保存 ---------- */
+.m-pricing-form { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.m-pricing-topline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  min-width: 0;
+}
+.m-pricing-mode { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.m-pricing-mode-option,
+.m-pricing-visible {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.m-pricing-mode-option {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, .72);
+  color: #5f5a53;
+  font: 600 9px/1 var(--ui);
+  transition: background .15s, border-color .15s, color .15s;
+}
+.m-pricing-mode-option.is-active {
+  background: var(--carbon-800);
+  border-color: var(--carbon-800);
+  color: var(--paper-bright);
+}
+.m-pricing-mode-option input,
+.m-pricing-visible input {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  accent-color: #2f6d75;
+}
+.m-pricing-visible {
+  color: #6b665e;
+  font: 500 9px/1.2 var(--ui);
+}
+.m-pricing-mode-option.is-active input { accent-color: var(--paper-bright); }
+
+.m-pricing-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  min-width: 0;
+}
+.m-pricing-fields[hidden] { display: none !important; }
+.m-pricing-call-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+.m-pricing-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: #615c54;
+  font: 600 9px/1.2 var(--ui);
+  letter-spacing: .02em;
+}
+.m-pricing-field > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-pricing-field input {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fffdf8;
+  color: var(--text);
+  font: 500 11.5px/1 var(--ui);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.m-pricing-field input::placeholder { color: #b3ada4; }
+.m-pricing-field input:focus {
+  border-color: rgba(47, 109, 117, .55);
+  box-shadow: 0 0 0 3px rgba(47, 109, 117, .1);
+}
+.m-pricing-field input.is-invalid,
+.m-pricing-textarea.is-invalid {
+  border-color: rgba(177, 72, 62, .68);
+  box-shadow: 0 0 0 2px rgba(177, 72, 62, .1);
+}
+
+.m-pricing-footer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.m-pricing-name { flex: 1 1 auto; }
+.m-pricing-save-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; }
+.m-pricing-panel .btn.small { min-height: 28px; padding: 0 10px; font-size: 10px; }
+.m-pricing-panel .btn:focus-visible,
+.m-pricing-panel input:focus-visible,
+.m-pricing-panel textarea:focus-visible {
+  outline: 2px solid rgba(47, 109, 117, .55);
+  outline-offset: 1px;
+}
+
+/* ---------- 右列：JSON 导入 / 模板 / 导出 ---------- */
+.m-pricing-import {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 1px dashed rgba(37, 36, 35, .1);
+}
+.m-pricing-import-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-width: 0;
+}
+.m-pricing-import-head b { color: #33312e; font: 600 10px/1.3 var(--ui); }
+.m-pricing-import-head span { color: #8a847b; font: 500 8.5px/1.35 var(--ui); }
+.m-pricing-textarea {
+  display: block;
+  width: 100%;
+  height: 62px;
+  min-height: 54px;
+  max-height: 112px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fffdf8;
+  color: #33312e;
+  font: 400 9.5px/1.5 var(--mono);
+  resize: vertical;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.m-pricing-textarea::placeholder { color: #b3ada4; font-family: var(--ui); }
+.m-pricing-textarea:focus {
+  border-color: rgba(47, 109, 117, .55);
+  box-shadow: 0 0 0 3px rgba(47, 109, 117, .1);
+}
+.m-pricing-import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
+.m-pricing-import-actions .btn.small { min-height: 26px; padding: 0 8px; font-size: 9.5px; gap: 4px; }
+.m-pricing-hint { margin: 0; color: #8a847b; font: 400 8.5px/1.45 var(--ui); }
+
+/* ---------- 底部状态 ---------- */
+.m-pricing-status {
+  flex: 0 0 auto;
+  margin: 0;
+  min-height: 14px;
+  font-size: 9.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}

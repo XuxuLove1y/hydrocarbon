@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hydrocarbon.local/schemas/coal-e-character-state.schema.json",
+  "title": "Coal-E CharacterState",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "kind",
+    "persistence",
+    "aliases",
+    "tags",
+    "identity",
+    "lifecycle",
+    "location",
+    "body",
+    "mind",
+    "status",
+    "attributes",
+    "resources",
+    "constraints",
+    "knowledge",
+    "social",
+    "inventory",
+    "soft",
+    "meta"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "kind": { "enum": ["player", "npc", "companion", "system"] },
+    "persistence": { "enum": ["persistent", "temporary"] },
+    "aliases": { "type": "array", "items": { "type": "string" } },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "role": { "type": "string" },
+        "title": { "type": "string" },
+        "department": { "type": "string" },
+        "faction": { "type": "string" },
+        "publicBio": { "type": "string" }
+      }
+    },
+    "lifecycle": { "enum": ["active", "exited", "dead", "sleeping", "dormant"] },
+    "location": {
+      "type": "object",
+      "properties": {
+        "placeId": { "type": "string" },
+        "placeName": { "type": "string" },
+        "subplace": { "type": "string" },
+        "zone": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    },
+    "body": { "type": "object" },
+    "mind": { "type": "object" },
+    "status": { "type": "object" },
+    "attributes": { "type": "object" },
+    "resources": { "type": "object" },
+    "constraints": {
+      "type": "object",
+      "required": ["must", "allow", "deny"],
+      "properties": {
+        "must": { "type": "array", "items": { "type": "object" } },
+        "allow": { "type": "array", "items": { "type": "object" } },
+        "deny": { "type": "array", "items": { "type": "object" } },
+        "other": { "type": "string" }
+      }
+    },
+    "knowledge": {
+      "type": "object",
+      "required": ["facts", "entities", "places", "items", "events"],
+      "properties": {
+        "facts": { "type": "array", "items": { "type": "object" } },
+        "entities": { "type": "array", "items": { "type": "object" } },
+        "places": { "type": "array", "items": { "type": "object" } },
+        "items": { "type": "array", "items": { "type": "object" } },
+        "events": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "social": { "type": "object" },
+    "inventory": {
+      "type": "object",
+      "required": ["items", "wallet"],
+      "properties": {
+        "items": { "type": "array", "items": { "type": "object" } },
+        "wallet": { "type": "number" }
+      }
+    },
+    "soft": {
+      "type": "object",
+      "properties": {
+        "personaSource": { "type": "string" },
+        "personaContext": { "type": "string" },
+        "persona": { "type": "string" },
+        "speechStyle": { "type": "string" },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "goals": { "type": "array", "items": { "type": "string" } },
+        "fears": { "type": "array", "items": { "type": "string" } },
+        "currentMood": { "type": "string" },
+        "behaviorNotes": { "type": "string" },
+        "context": { "type": "string" }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": ["source", "createdAt", "updatedAt", "revision"],
+      "properties": {
+        "source": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "revision": { "type": "number" },
+        "import": { "type": "object" }
+      }
+    }
+  },
+  "additionalProperties": true
+}

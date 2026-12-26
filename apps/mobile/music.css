@@ -1,0 +1,378 @@
+/* 烃 / 移动版 — 设置页「自定义音乐与场景绑定」面板。
+   暖纸卡片、紧凑控件；适配 844×390 / 956×440 横屏（页面可纵向滚动）。
+   独立文件：由 index.html 在 /app.css 之后引入；不修改 app.css。 */
+
+.music-settings-host {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* 当前集成：宿主 #settingsMusic 位于「声音」面板内部（与声音开关同卡）。
+   若宿主被移到独立全宽面板，下面的 `.music-settings-card` 基础样式仍可按卡片使用。 */
+#settingsMusic {
+  min-width: 0;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(37, 36, 35, 0.09);
+}
+
+#settingsMusic:empty { display: none; }
+
+.panel .music-settings-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.music-settings-card {
+  padding: 11px 14px 12px;
+  min-width: 0;
+}
+
+.music-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 3px;
+}
+
+.music-head-title { min-width: 0; }
+.music-settings-card .music-head .panel-tag { margin-bottom: 5px; }
+.music-settings-card .music-head h2 { margin: 0 0 3px; }
+
+.music-count {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(47, 109, 117, 0.22);
+  background: rgba(47, 109, 117, 0.07);
+  color: #3f5f63;
+  font: 600 8.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.music-settings-card > .panel-sub { margin: -2px 0 8px; }
+
+/* 当前播放 / 解析提示 */
+.music-now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(47, 109, 117, 0.18);
+  background: rgba(47, 109, 117, 0.055);
+  min-width: 0;
+}
+
+.music-now-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.music-now-kicker {
+  color: #4d6a6e;
+  font: 700 7.5px/1.2 var(--mono);
+  letter-spacing: 0.14em;
+}
+
+.music-now-text b {
+  color: #2f2e2c;
+  font: 600 11px/1.3 var(--ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-now-text small {
+  color: #6f6a62;
+  font: 500 8.5px/1.4 var(--ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-now-text .music-warning {
+  color: #9a5a12;
+  white-space: normal;
+}
+
+.music-now .music-mini-button { flex: 0 0 auto; }
+
+/* 主栅格：集成在「声音」面板内时宽度有限（956 下约 430px），单列堆叠最稳。 */
+.music-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  margin-top: 8px;
+}
+
+.music-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.music-block { min-width: 0; }
+.music-col > .music-block + .music-block { padding-top: 7px; border-top: 1px dashed rgba(37, 36, 35, 0.09); }
+
+.music-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  min-width: 0;
+}
+
+.music-block-head b {
+  flex: 0 0 auto;
+  color: #33312e;
+  font: 600 10.5px/1.2 var(--ui);
+}
+
+.music-block-head small {
+  min-width: 0;
+  color: #8a847b;
+  font: 500 8px/1.35 var(--ui);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 表单控件（与设置页风格一致） */
+.music-settings-card select,
+.music-settings-card input[type="text"] {
+  height: 28px;
+  min-width: 0;
+  width: 100%;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fffdf8;
+  color: var(--text);
+  font: 500 10px/1 var(--ui);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.music-settings-card select { color-scheme: light; padding-right: 4px; }
+.music-settings-card select:focus,
+.music-settings-card input[type="text"]:focus {
+  border-color: rgba(47, 109, 117, 0.55);
+  box-shadow: 0 0 0 3px rgba(47, 109, 117, 0.1);
+}
+
+.music-settings-card input[type="text"]::placeholder { color: #a8a299; }
+
+.music-field-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.music-label {
+  color: #6f6a62;
+  font: 600 9px/1.2 var(--ui);
+  letter-spacing: 0.02em;
+}
+
+.music-scene-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) auto;
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.music-scene-form input[type="text"] { min-width: 0; }
+
+/* 绑定列表 */
+.music-bind-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.music-bind-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(37, 36, 35, 0.07);
+  min-width: 0;
+}
+
+.music-bind-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.music-bind-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.music-bind-meta b {
+  color: #33312e;
+  font: 600 10px/1.25 var(--ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-bind-meta small {
+  color: #8a847b;
+  font: 500 8px/1.3 var(--ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-bind-row-scene {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+}
+
+.music-bind-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.music-bind-controls select { flex: 1 1 auto; min-width: 0; }
+.music-bind-controls .music-mini-button { flex: 0 0 auto; }
+
+.music-empty {
+  margin: 2px 0 1px;
+  color: #8a847b;
+  font: 400 9px/1.55 var(--ui);
+}
+
+/* 自定义曲库 */
+.music-upload-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.music-upload-note {
+  color: #8a847b;
+  font: 500 8px/1.3 var(--ui);
+}
+
+.music-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.music-track-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(37, 36, 35, 0.07);
+  min-width: 0;
+}
+
+.music-track-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.music-track-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.music-track-meta b {
+  color: #33312e;
+  font: 600 10px/1.3 var(--ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-track-meta small {
+  color: #8a847b;
+  font: 500 8px/1.35 var(--ui);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-track-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 迷你按钮（与桌面音乐卡一致的操作密度） */
+.music-mini-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.78);
+  color: #5e5952;
+  font: 600 8.5px/1 var(--ui);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+}
+
+.music-mini-button:hover { background: #fffdf8; border-color: var(--line-strong); }
+.music-mini-button:active { transform: scale(0.98); }
+.music-mini-button:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+
+.music-mini-button.primary {
+  background: var(--carbon-800);
+  border-color: var(--carbon-800);
+  color: var(--paper-bright);
+}
+
+.music-mini-button.primary:hover { background: #2a2a2a; }
+
+.music-mini-button.danger {
+  color: #b1483e;
+  border-color: rgba(177, 72, 62, 0.28);
+  background: rgba(255, 253, 248, 0.6);
+}
+
+.music-mini-button.danger:hover { background: rgba(177, 72, 62, 0.08); }
+
+.music-settings-card .status { margin: 5px 0 0; min-height: 14px; font-size: 9.5px; line-height: 1.45; }
+
+/* 较窄横屏（844）：进一步压缩列间距，保持单行控件不溢出 */
+@media (max-width: 900px) {
+  .music-scene-form { gap: 4px; }
+  .music-bind-row { gap: 6px; }
+  .music-now { gap: 6px; }
+}
+
+/* 低高度横屏（390）：减少上下留白，内容仍由设置页滚动承载 */
+@media (max-height: 420px) {
+  .music-now { padding: 6px 8px; }
+  .music-col { gap: 7px; }
+  .music-col > .music-block + .music-block { padding-top: 6px; }
+}

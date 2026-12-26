@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://v-model.local/schemas/character-asset.schema.json",
+  "title": "V-model Character Asset",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "description"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "role": {
+      "type": "string",
+      "default": ""
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "description": {
+      "type": "object",
+      "required": [
+        "summary"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "appearance": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "personality": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "speech": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "background": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "additionalProperties": false
+    },
+    "visual": {
+      "type": "object",
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "style": {
+          "type": "string",
+          "default": ""
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "canvas": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "anchorX": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "anchorY": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "scale": {
+              "type": "number",
+              "minimum": 0.01
+            }
+          },
+          "additionalProperties": false
+        },
+        "base": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string"
+            },
+            "transparent": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "expressions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "facial": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "poses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "expression": {
+                "type": "string"
+              },
+              "pose": {
+                "type": "string"
+              },
+              "outfit": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string",
+                "enum": [
+                  "portrait",
+                  "avatar"
+                ]
+              },
+              "state": {
+                "type": "string"
+              },
+              "situation": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "weather": {
+                "type": "string"
+              },
+              "order": {
+                "type": "number"
+              },
+              "parentId": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "avatar": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string"
+            },
+            "transparent": {
+              "type": "boolean"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "stage": {
+          "type": "object",
+          "properties": {
+            "detected": {
+              "type": "boolean"
+            },
+            "face": {
+              "type": "object",
+              "properties": {
+                "x": { "type": "number" },
+                "y": { "type": "number" },
+                "width": { "type": "number" },
+                "height": { "type": "number" },
+                "score": { "type": "number" }
+              },
+              "additionalProperties": false
+            },
+            "source": {
+              "type": "object",
+              "properties": {
+                "width": { "type": "integer" },
+                "height": { "type": "integer" }
+              },
+              "additionalProperties": false
+            },
+            "body": {
+              "type": "object",
+              "properties": {
+                "x": { "type": "number" },
+                "y": { "type": "number" },
+                "width": { "type": "number" },
+                "height": { "type": "number" }
+              },
+              "additionalProperties": false
+            },
+            "waistRatio": { "type": "number" },
+            "detector": { "type": "string" },
+            "analyzedAt": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "sourceHash": {
+          "type": "string"
+        },
+        "importedAt": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "bundleId": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,117 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>烃 · 导入工作台</title>
+<link rel="stylesheet" href="styles.css?v=20261215">
+<link rel="stylesheet" href="theme-light.css">
+<link rel="stylesheet" href="../web/features/scrollbars.css">
+<link rel="stylesheet" href="../web/features/focus-theme.css?v=20261217">
+<link rel="stylesheet" href="../web/features/return-actions.css">
+<link rel="stylesheet" href="../web/features/mobile-hud.css">
+<link rel="stylesheet" href="embed.css?v=20261220-2">
+</head>
+<body class="importer-light">
+<div class="app">
+
+  <nav class="flow-nav" id="flowNav" aria-label="导入流程">
+    <button type="button" data-flow="setup" class="on">01 来源</button>
+    <button type="button" data-flow="convert" disabled>02 转换</button>
+    <button type="button" data-flow="review" disabled>03 审核</button>
+    <button type="button" data-flow="entity" disabled>04 实体</button>
+  </nav>
+
+  <main class="main">
+    <aside class="panel left">
+      <details class="source-fold" id="sourceFold">
+        <summary class="panel-title source-summary">
+          <span class="kicker">来源</span>
+          <span class="source-summary-right"><span class="source-check" id="sourceCheck" hidden aria-label="数值自洽完成">✓</span><em id="sourceCount">0</em><span class="fold-caret" aria-hidden="true">▾</span></span>
+        </summary>
+        <div id="sourceList" class="tree"><div class="empty">还没有文件</div></div>
+        <div id="sourceMetrics"></div>
+        <div class="issuebox" id="leftIssues">选择世界书或人物卡，然后分析。</div>
+      </details>
+    </aside>
+
+    <section class="panel center">
+      <div class="center-head">
+        <div><span class="kicker">全局总览</span><h1 id="centerTitle">先收全，再统一转换</h1><p id="centerSub">不是逐条导入。整个世界先合并成实体，再生成规则与译文。</p></div>
+        <button class="ghost" id="analyze">分析书库</button>
+      </div>
+      <div class="tabs" id="tabs">
+        <button data-tab="entities" class="on">实体 0</button>
+        <button data-tab="relations">关系 0</button>
+        <button data-tab="rules">规则 0</button>
+        <button data-tab="worldbooks">世界书 0</button>
+        <button data-tab="constraints">约束 0</button>
+        <button data-tab="adjustments">调整 0</button>
+      </div>
+      <div class="toolbar"><span id="filterLabel">全部类型</span><span>·</span><span>按置信度 ↓</span><input id="filter" placeholder="筛选名称或别名"></div>
+      <div class="table" id="table"></div>
+      <div class="center-foot"><span id="selectionLabel">未选择实体</span><span class="spacer"></span><button class="ghost" id="exportBundle" disabled>导出预览</button></div>
+    </section>
+
+    <aside class="panel right">
+      <span class="kicker">规则与术语</span>
+      <h2>规则提案</h2>
+      <p class="rule-meta">从整个书库推断，不是单个角色。只提取来源中明确出现的数值。</p>
+      <div id="ruleList"></div>
+      <div class="translate">
+        <div class="panel-title"><span class="kicker">术语表</span><em id="glossCount">0</em></div>
+        <div class="gloss" id="gloss"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span class="ok" id="footerStatus" data-state="idle">等待来源</span>
+    <button type="button" class="consistency-retry" id="consistencyRetry" hidden>重试自洽</button>
+    <span class="spacer"></span><span id="footerCounts">—</span>
+  </footer>
+</div>
+
+<div class="modal flow-modal" id="entityModal" data-flow-page="entity" hidden>
+  <section class="setup-card entity-card">
+    <header><div><span class="kicker">实体详情</span><h1 id="entityTitle">实体</h1></div><button class="return-action" id="closeEntity">关闭</button></header>
+    <div class="entity-meta" id="entityMeta"></div>
+    <div class="entity-body" id="entityBody"></div>
+    <div class="setup-actions"><span class="status" id="entityStatus"></span><span class="spacer"></span><button class="ghost" id="excludeEntity">排除实体</button></div>
+  </section>
+</div>
+
+<div class="modal flow-modal" id="setup" data-flow-page="setup" hidden>
+  <section class="setup-card">
+    <header><div><span class="kicker">新建书库</span><h1>收集全部来源</h1></div><button class="return-action" id="closeSetup">关闭</button></header>
+    <span class="bundle-name" id="bundleLabel" hidden>未选择书库</span>
+    <span class="count" id="countLabel" hidden>0 个文件</span>
+    <p class="muted">一次导入全部世界书和人物卡。支持世界书 JSON、角色卡 v2 JSON、内嵌角色数据的 PNG，以及 ZIP 压缩包（ZIP 不能与单文件混用）。</p>
+    <label class="drop" id="drop">
+      <input type="file" id="files" multiple accept=".json,.png,.zip,application/json,image/png,application/zip">
+      <b>拖入或选择文件</b>
+      <span>JSON / PNG / ZIP · 可多选</span>
+    </label>
+    <div class="file-feedback" id="fileFeedback" aria-live="polite">尚未添加文件</div>
+    <div class="file-list" id="fileList"></div>
+    <label class="bundle-input">书库名称<input id="bundleName" placeholder="例如：城市档案"></label>
+    <div class="setup-actions"><button type="button" class="ghost source-reset" id="reset">新建书库</button><span class="spacer"></span><button class="ghost" id="cancelSetup">取消</button><button class="primary" id="startAnalyze">开始分析</button></div>
+    <p class="status" id="setupStatus"></p>
+  </section>
+</div>
+
+<div class="modal flow-modal" id="reviewModal" data-flow-page="review" hidden>
+  <section class="setup-card review-card">
+    <header><div><span class="kicker">审核（可选）</span><h1>审核实体</h1></div><button class="return-action" id="closeReview">关闭</button></header>
+    <p class="muted">审核不强制。你可以抽查来源与转换结果，然后点下方“保存转换结果并进入下一步”。</p>
+    <div class="review-grid">
+      <div class="review-list" id="reviewList"></div>
+      <div class="review-detail" id="reviewDetail"><div class="empty">选择一个实体</div></div>
+    </div>
+    <div class="setup-actions"><span class="status" id="reviewCount">已查看 0 / 0</span><span class="spacer"></span><button class="ghost return-action" id="reviewClose2">返回转换</button></div>
+  </section>
+</div>
+
+<script type="module" src="app.js?v=20261221-1"></script>
+</body>
+</html>

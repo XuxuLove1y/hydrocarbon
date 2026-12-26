@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 660" role="img" aria-label="通用人物剪影立绘 · 幼年·男" data-human-silhouette="1" data-silhouette-style="backlit-dark">
+  <defs>
+    <linearGradient id="cloth" x1="0" y1="0" x2="0.25" y2="1"><stop offset="0" stop-color="#3b474d"/><stop offset=".45" stop-color="#252f34"/><stop offset="1" stop-color="#0f1518"/></linearGradient>
+    <linearGradient id="cloth2" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#465359"/><stop offset=".5" stop-color="#2b363b"/><stop offset="1" stop-color="#141b1f"/></linearGradient>
+    <linearGradient id="legs" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#222c31"/><stop offset="1" stop-color="#0c1114"/></linearGradient>
+    <linearGradient id="skin" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#505c60"/><stop offset=".55" stop-color="#353f43"/><stop offset="1" stop-color="#222a2d"/></linearGradient>
+    <linearGradient id="hair" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#2a3337"/><stop offset=".55" stop-color="#171d20"/><stop offset="1" stop-color="#090d0f"/></linearGradient>
+  </defs>
+  <ellipse cx="180" cy="628" rx="72" ry="11" fill="#000" opacity=".26"/>
+  
+  <path d="M 145.0 320 C 143.0 400, 142.0 572, 144.0 604 L 166.0 604 C 168.0 572, 167.0 400, 165.0 320 Z" fill="url(#legs)"/>
+  <path d="M 140.0 600 C 136.0 614, 137.0 622, 147.0 623 L 174.0 622 C 180.0 618, 177.0 606, 168.0 602 Z" fill="#0c1114"/>
+  <path d="M 195.0 320 C 193.0 400, 192.0 572, 194.0 604 L 216.0 604 C 218.0 572, 217.0 400, 215.0 320 Z" fill="url(#legs)"/>
+  <path d="M 190.0 600 C 186.0 614, 187.0 622, 197.0 623 L 224.0 622 C 230.0 618, 227.0 606, 218.0 602 Z" fill="#0c1114"/>
+  <path d="M 128 204 C 148.8 190, 211.2 190, 232 204 C 229.4 270, 222.64 310, 222.64 350 C 197.056 360, 162.944 360, 137.36 350 C 137.36 310, 130.6 270, 128 204 Z" fill="url(#cloth)"/>
+  <rect x="139.9184" y="341" width="80.1632" height="10" rx="5" fill="#0d1316" opacity=".8"/>
+  <path d="M 150 202 C 162 220, 198 220, 210 202 L 202 192 L 158 192 Z" fill="url(#cloth2)"/>
+  <path d="M 176 212 L 174 258" stroke="#a9b4b2" stroke-width="2" opacity=".35"/>
+  <path d="M 145.4 190 C 150.2 248, 147.08 296, 132.2 342 L 113.48 342 C 111.56 292, 122.12 244, 126.2 192 Z" fill="url(#cloth2)"/>
+  <ellipse cx="125.96" cy="354" rx="11" ry="15" fill="url(#skin)"/>
+  <path d="M 214.6 190 C 209.8 248, 212.92 296, 227.8 342 L 246.52 342 C 248.44 292, 237.88 244, 233.8 192 Z" fill="url(#cloth2)"/>
+  <ellipse cx="234.04" cy="354" rx="11" ry="15" fill="url(#skin)"/>
+  <rect x="166" y="172" width="28" height="36" rx="10" fill="url(#skin)"/>
+  <path d="M 166 196 C 172 206, 188 206, 194 196 L 190 188 L 170 188 Z" fill="#5e574e" opacity=".65"/>
+  <ellipse cx="180" cy="147" rx="35" ry="39" fill="url(#skin)"/>
+  <path d="M 153 155 C 159 180, 172 188, 180 188 C 190 188, 203 178, 208 153 C 201 170, 159 170, 153 155 Z" fill="#000" opacity=".12"/>
+  <ellipse cx="147" cy="150" rx="7" ry="12" fill="url(#skin)"/><ellipse cx="213" cy="150" rx="7" ry="12" fill="url(#skin)"/>
+  <path d="M 140 139 C 136 98, 157 92, 180 92 C 203 92, 224 98, 220 139 C 214 119, 201 119, 180 119 C 159 119, 146 123, 140 139 Z" fill="url(#hair)"/>
+  <path d="M 133 218 C 136 276, 142 332, 148 380" stroke="#e7f0ed" stroke-width="2.4" fill="none" opacity=".38" stroke-linecap="round"/>
+  <path d="M 149 118 C 143 134, 143 170, 153 182" stroke="#edf5f2" stroke-width="2.2" fill="none" opacity=".42" stroke-linecap="round"/>
+  <path d="M 153 110 C 167 104, 179 110, 185 116" stroke="#edf5f2" stroke-width="2" fill="none" opacity=".30" stroke-linecap="round"/>
+  <path d="M 146.0 348 C 144.0 430, 145.0 542, 146.0 596" stroke="#e7f0ed" stroke-width="1.9" fill="none" opacity=".26" stroke-linecap="round"/>
+</svg>

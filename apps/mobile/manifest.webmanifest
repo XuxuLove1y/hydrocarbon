@@ -1,0 +1,21 @@
+{
+  "name": "烃 / Hydrocarbon 移动版",
+  "short_name": "烃",
+  "description": "无机规则，有机叙事。仅横屏的本地 AI TRPG 引擎。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#e8e5de",
+  "theme_color": "#3a4d54",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "导入剧本", "short_name": "导入剧本", "url": "/#/setup" },
+    { "name": "设置", "short_name": "设置", "url": "/#/settings" }
+  ]
+}

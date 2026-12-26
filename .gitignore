@@ -1,0 +1,27 @@
+# 依赖与产物
+node_modules/
+dist/
+tmp/
+*.zip
+*.log
+
+# 本地密钥/配置
+.env
+.env.*
+secrets.local.json
+config.local.json
+
+# 用户内容与自定义素材（默认场景包例外，随仓库提供以便构建）
+content/custom/*
+!content/custom/visual-assets/
+content/custom/visual-assets/*
+!content/custom/visual-assets/scene-package.json
+assets/custom/*
+!assets/custom/visual-assets/
+assets/custom/visual-assets/*
+!assets/custom/visual-assets/scene-package/
+
+# 本地构建工具与缓存
+__pycache__/
+*.pyc
+.pytest_cache/

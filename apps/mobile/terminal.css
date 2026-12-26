@@ -1,0 +1,277 @@
+/* 烃 / 移动版终端 HUD 外壳 + 对 terminal-demo iframe 的移动端适配。
+ * 外层 .mt-* 由 apps/mobile/terminal.js 注入；iframe 内规则以 html.mt-mobile 作用域，避免影响桌面终端。
+ */
+
+.mt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding:
+    max(6px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
+  background: radial-gradient(120% 140% at 50% 0%, rgba(20, 34, 37, 0.78), rgba(7, 13, 15, 0.9));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  overscroll-behavior: contain;
+}
+.mt-overlay.is-open { display: flex; }
+.mt-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  min-height: 0;
+}
+.mt-shell::before {
+  content: "终端连接中…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(232, 229, 222, 0.72);
+  font: 500 13px/1.4 "Terminal Noto Sans SC", "Noto Sans SC", sans-serif;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+.mt-frame {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.38);
+  -webkit-tap-highlight-color: transparent;
+}
+.mt-frame:focus { outline: none; }
+
+.mt-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(30, 60, 64, 0.18);
+  border-radius: 50%;
+  background: rgba(246, 242, 234, 0.96);
+  color: #17383d;
+  box-shadow: 0 4px 14px rgba(10, 25, 28, 0.22);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.mt-close svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.mt-close i { display: none; }
+.mt-close:hover { background: #fffdf9; color: #0d4d56; }
+.mt-close:active { transform: scale(0.96); }
+.mt-close:focus-visible { outline: 2px solid rgba(19, 207, 236, 0.65); outline-offset: 2px; }
+
+@media (max-height: 380px) {
+  .mt-overlay { padding-top: 4px; padding-bottom: 4px; }
+  .mt-close { width: 30px; height: 30px; top: 4px; right: 6px; }
+  .mt-close svg { width: 15px; height: 15px; }
+}
+
+/* ===== iframe 内部（html.mt-mobile 由 terminal.js 在 load 后加上） ===== */
+html.mt-mobile,
+html.mt-mobile body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+}
+html.mt-mobile .terminal-page { width: 100%; height: 100%; padding: 0 !important; }
+html.mt-mobile .terminal-fit { width: 100%; height: 100% !important; max-width: none; margin: 0; }
+html.mt-mobile .terminal-window {
+  position: relative;
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
+  border-radius: 18px;
+  /* 终端外壳 PNG 尚未缓存/加载失败时的可读底色兜底。 */
+  background-color: #e8e5de;
+}
+html.mt-mobile .terminal-demo-note { display: none !important; }
+
+/* 顶栏：三点装饰已由 shell CSS 统一重绘；标题文字去掉，状态靠右并给外层返回图标让位。 */
+html.mt-mobile .terminal-titlebar { height: 8.6%; padding: 0 8px 0 10px !important; }
+html.mt-mobile .terminal-traffic { padding: 4px 7px; gap: 5px; }
+html.mt-mobile .terminal-traffic i { width: 6px; height: 6px; }
+html.mt-mobile .terminal-title-status {
+  padding-right: 44px;
+  max-width: 84%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px !important;
+}
+
+/* 侧栏：6 个页签在 390px 高内完整可点；隐藏底部连接信息以免溢出。 */
+html.mt-mobile .terminal-sidebar { padding: 8px 8px 8px !important; }
+html.mt-mobile .terminal-tabs { gap: 4px !important; }
+html.mt-mobile .terminal-tab {
+  min-height: 41px !important;
+  padding: 0 6px 0 18px !important;
+  font-size: 16px !important;
+  font-weight: 600;
+  border-radius: 10px;
+}
+html.mt-mobile .terminal-tab.active::before { left: 7px; top: 12px; height: 17px; }
+html.mt-mobile .terminal-tab-code { margin-right: 5px; font-size: 9px; }
+html.mt-mobile .terminal-sidebar-foot { display: none !important; }
+
+/* 内容区：压缩留白，保证 844×390 下首屏可见主要内容；其余可滚动。 */
+html.mt-mobile .terminal-content { padding: 8px 11px 10px 10px !important; }
+html.mt-mobile .view-head { gap: 10px; margin-bottom: 8px; }
+html.mt-mobile .view-kicker { margin-bottom: 3px; font-size: 9px; }
+html.mt-mobile .view-head h1 { margin-bottom: 3px; font-size: 24px; }
+html.mt-mobile .view-head p { font-size: 13px; line-height: 1.45; }
+html.mt-mobile .view-time { font-size: 11px; }
+html.mt-mobile .view-time b { font-size: 16px; }
+
+html.mt-mobile .home-grid { gap: 8px; }
+html.mt-mobile .home-card { min-height: 84px; padding: 11px 12px; }
+html.mt-mobile .home-card .card-label { font-size: 12px; }
+html.mt-mobile .home-card .card-value { margin: 7px 0 3px; font-size: 26px; }
+html.mt-mobile .home-card .card-note { font-size: 11.5px; line-height: 1.35; }
+html.mt-mobile .section-title { margin: 10px 1px 6px; font-size: 12px; }
+html.mt-mobile .section-title em { font-size: 10px; }
+html.mt-mobile .terminal-empty-state { margin: 9px 0; padding: 12px 13px; font-size: 12.5px; line-height: 1.55; }
+
+/* 消息 / 好友 */
+html.mt-mobile .message-list { gap: 6px; }
+html.mt-mobile .message-row { min-height: 58px; padding: 8px 11px; gap: 9px; }
+html.mt-mobile .message-top { margin-bottom: 2px; }
+html.mt-mobile .message-main p { font-size: 12px; }
+html.mt-mobile .friend-search { margin: 8px 0; gap: 6px; }
+html.mt-mobile .friend-search input { height: 38px; font-size: 16px !important; }
+html.mt-mobile .friend-search .hud-button { min-height: 38px; min-width: 76px; }
+html.mt-mobile .friend-results { margin-bottom: 8px; }
+html.mt-mobile .friend-result { min-height: 56px; padding: 7px 10px; margin-bottom: 5px; gap: 8px; }
+html.mt-mobile .friend-verify { flex-basis: calc(100% - 44px); width: calc(100% - 44px); margin-left: 44px; }
+html.mt-mobile .friend-verify input { height: 36px; font-size: 16px !important; }
+html.mt-mobile .friend-add-panel { top: -8px; margin: -4px -2px 6px; padding: 4px 2px 7px; }
+html.mt-mobile .friend-add-panel .add-friend-title { margin-top: 2px; }
+html.mt-mobile .friend-list-title { margin-top: 4px; }
+html.mt-mobile .chat-empty { margin: 14px 4px; padding: 13px 12px; font-size: 12px; }
+
+/* 聊天 */
+html.mt-mobile .chat-head { gap: 9px; padding-bottom: 8px; }
+html.mt-mobile .chat-back { width: 38px; height: 38px; font-size: 28px; line-height: 26px; }
+html.mt-mobile .chat-contact b { font-size: 18px; }
+html.mt-mobile .chat-thread { padding: 8px 0; }
+html.mt-mobile .chat-row { margin-bottom: 7px; }
+html.mt-mobile .chat-bubble { max-width: 82%; padding: 8px 11px; font-size: 15px; line-height: 1.42; }
+html.mt-mobile .chat-composer { gap: 7px; padding-top: 8px; }
+html.mt-mobile .chat-composer input { height: 42px; font-size: 16px !important; }
+html.mt-mobile .chat-composer .hud-button { min-height: 42px; min-width: 68px; }
+html.mt-mobile .emoji-toggle { height: 42px; width: 34px; font-size: 18px; }
+html.mt-mobile .emoji-picker { bottom: 50px; }
+
+/* 时间表 / 补给单 */
+html.mt-mobile .schedule-list { gap: 6px; }
+html.mt-mobile .schedule-row { min-height: 56px; padding: 8px 11px; gap: 10px; }
+html.mt-mobile .schedule-time { width: 58px; font-size: 17px; }
+html.mt-mobile .schedule-main b { font-size: 14px; margin-bottom: 2px; }
+html.mt-mobile .schedule-main span { font-size: 12px; }
+html.mt-mobile .order-grid { gap: 8px; }
+html.mt-mobile .order-card { min-height: 132px; padding: 11px 12px; }
+html.mt-mobile .order-item { gap: 9px; margin: 8px 0 2px; }
+html.mt-mobile .order-thumb { width: 46px; height: 46px; }
+html.mt-mobile .order-title { margin-top: 7px; font-size: 16px; }
+html.mt-mobile .order-desc { font-size: 11.5px; line-height: 1.5; }
+html.mt-mobile .order-foot { margin-top: 8px; padding-top: 7px; }
+html.mt-mobile .order-actions { margin-top: 6px; }
+html.mt-mobile .order-actions .hud-button { min-height: 34px; }
+
+/* 交易 / 供货商 */
+html.mt-mobile .shop-online-banner { margin: 6px 0 4px; padding: 7px 11px; }
+html.mt-mobile .shop-filters { gap: 5px; margin-bottom: 7px; }
+html.mt-mobile .category-chip { min-height: 32px; padding: 0 9px 0 6px; font-size: 13px; }
+html.mt-mobile .product-grid { gap: 8px; }
+html.mt-mobile .product-card { min-height: 74px; padding: 8px 9px; gap: 8px; }
+html.mt-mobile .product-thumb { width: 48px; height: 48px; }
+html.mt-mobile .product-thumb img { width: 38px; height: 38px; }
+html.mt-mobile .product-info b { font-size: 16px; margin-bottom: 2px; }
+html.mt-mobile .product-price { margin-top: 3px; font-size: 13px; }
+html.mt-mobile .supplier-entry-card { margin: 9px 0 6px; padding: 10px 12px; gap: 10px; }
+html.mt-mobile .supplier-entry-card b { font-size: 12.5px; }
+html.mt-mobile .supplier-entry-card small { font-size: 11px; line-height: 1.45; }
+html.mt-mobile .supplier-entry-card .hud-button { min-height: 36px; }
+html.mt-mobile .supplier-backdrop { padding: 10px !important; }
+html.mt-mobile .supplier-modal-card { width: min(760px, 96vw); max-height: 94%; border-radius: 16px; }
+html.mt-mobile .supplier-modal-head { padding: 10px 14px 8px; gap: 8px; }
+html.mt-mobile .supplier-avatar { width: 34px; height: 34px; border-radius: 10px; font-size: 14px; }
+html.mt-mobile .supplier-identity b { font-size: 14px; }
+html.mt-mobile .supplier-identity small { font-size: 10px; }
+html.mt-mobile .supplier-mode-note { padding: 6px 14px; font-size: 10px; }
+html.mt-mobile .supplier-chat { min-height: 96px; max-height: 34vh; padding: 10px 12px 6px; gap: 8px; }
+html.mt-mobile .supplier-bubble { padding: 8px 10px; font-size: 13.5px; line-height: 1.55; }
+html.mt-mobile .supplier-quote-card { padding: 8px 10px; }
+html.mt-mobile .supplier-quote-head b { font-size: 14px; }
+html.mt-mobile .supplier-quote-meta { font-size: 10px; }
+html.mt-mobile .supplier-quote-card .hud-button { min-height: 34px; margin-top: 6px; }
+html.mt-mobile .supplier-composer { padding: 8px 12px 5px; gap: 7px; }
+html.mt-mobile .supplier-composer input { height: 40px; font-size: 16px !important; }
+html.mt-mobile .supplier-composer .hud-button { min-height: 40px; padding: 0 13px; }
+html.mt-mobile .supplier-composer-hint { padding: 0 13px 8px; font-size: 9.5px; }
+html.mt-mobile .supplier-error { margin: 0 12px 6px; padding: 6px 9px; font-size: 10.5px; }
+
+/* 终端 / 设备 */
+html.mt-mobile .device-grid { gap: 8px; }
+html.mt-mobile .device-card { min-height: 86px; padding: 11px 12px; }
+html.mt-mobile .device-card .card-label { font-size: 12px; }
+html.mt-mobile .device-card .device-value { margin-top: 7px; font-size: 23px; }
+html.mt-mobile .device-card .device-note { margin-top: 4px; font-size: 11.5px; }
+html.mt-mobile .device-list { margin-top: 7px; }
+html.mt-mobile .device-row { min-height: 40px; padding: 0 11px; font-size: 12.5px; }
+
+/* 弹层 / toast */
+html.mt-mobile .terminal-toast { bottom: 10px; max-width: 88vw; font-size: 13px; padding: 9px 13px; }
+html.mt-mobile .terminal-modal { width: min(560px, calc(100% - 28px)); padding: 24px 26px 20px; background-color: #f4f1ea; }
+html.mt-mobile .terminal-modal-head { margin-bottom: 8px; }
+html.mt-mobile .terminal-modal-head h2 { font-size: 20px; }
+html.mt-mobile .terminal-modal-art { width: 84px; height: 84px; }
+html.mt-mobile .terminal-modal-art img { width: 68px; height: 68px; }
+html.mt-mobile .terminal-modal-copy p { font-size: 13px; margin-top: 6px; }
+html.mt-mobile .terminal-modal-price { font-size: 18px; margin-top: 6px; }
+html.mt-mobile .terminal-modal-actions { margin-top: 10px; }
+html.mt-mobile .terminal-modal-actions .hud-button { min-height: 40px; }
+
+/* 滚动条在触屏上更轻。 */
+html.mt-mobile .terminal-content,
+html.mt-mobile .chat-thread,
+html.mt-mobile .supplier-chat {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 116, 110, 0.55) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+html.mt-mobile .terminal-content::-webkit-scrollbar,
+html.mt-mobile .chat-thread::-webkit-scrollbar,
+html.mt-mobile .supplier-chat::-webkit-scrollbar { width: 5px; }
+html.mt-mobile .terminal-content::-webkit-scrollbar-thumb,
+html.mt-mobile .chat-thread::-webkit-scrollbar-thumb,
+html.mt-mobile .supplier-chat::-webkit-scrollbar-thumb { background: rgba(120, 116, 110, 0.5); border-radius: 99px; }
+
+@media (max-height: 400px) {
+  html.mt-mobile .view-head { margin-bottom: 6px; }
+  html.mt-mobile .view-head h1 { font-size: 22px; }
+  html.mt-mobile .view-head p { font-size: 12px; }
+  html.mt-mobile .home-card { min-height: 78px; }
+  html.mt-mobile .supplier-chat { max-height: 32vh; }
+}

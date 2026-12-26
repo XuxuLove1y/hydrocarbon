@@ -1,0 +1,228 @@
+/* 首页主视觉：烃基图标。电子持续绕核自旋；悬停/点击加速，过快时烃基断裂并重组。 */
+
+/* 布局占位：图标被提升到 portal 时仍保留完全相同的矩形。 */
+.title-mascot-slot {
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  width: min(100%, 300px);
+  height: 300px;
+  flex: 0 0 auto;
+}
+
+/* 图标层：加载页与标题页共用同一个 DOM 元素，不克隆、不重绘。 */
+.mascot-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  pointer-events: none;
+}
+
+.title-hud-mascot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.title-hud-mascot.is-portal {
+  position: fixed;
+  z-index: 1400;
+  max-width: none;
+  pointer-events: none;
+}
+
+.title-hud-mascot.is-portal .title-mascot-button { pointer-events: auto; }
+/* 进入游戏过渡期间：图标只负责旋转，不响应点击；退场时与卷帘一起淡出。 */
+.title-hud-mascot.is-entry .title-mascot-button { pointer-events: none; }
+.title-hud-mascot.is-entry-exit {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.34s ease;
+}
+
+/* 加载阶段由启动文字承担说明；落入主页面后再露出彩蛋状态。 */
+.title-hud-mascot.is-portal .title-mascot-foot,
+.title-hud-mascot.is-portal .title-mascot-hint { opacity: 0; pointer-events: none; }
+
+.title-mascot-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.title-mascot-button:focus-visible {
+  outline: 2px solid rgba(47, 109, 117, 0.62);
+  outline-offset: 7px;
+}
+
+.title-mascot-icon {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  /* 透明底后不裁切 SVG 视口，断裂/飞散与电子辉光可越出 512 方形。 */
+  overflow: visible;
+}
+.title-mascot-slot,
+.title-hud-mascot,
+.title-mascot-button { overflow: visible; }
+
+/* 电子与氢原子自旋轴：全部围绕 512 视图中心。 */
+.title-mascot-icon .title-eo,
+.title-mascot-icon .title-orbit {
+  transform-box: view-box;
+  transform-origin: 256px 256px;
+}
+
+.title-mascot-icon .title-eo-a { transform: rotate(var(--spin-a, 0deg)); }
+.title-mascot-icon .title-eo-b { transform: rotate(var(--spin-b, 0deg)); }
+.title-mascot-icon .title-eo-c { transform: rotate(var(--spin-c, 0deg)); }
+.title-mascot-icon .title-orbit { transform: rotate(var(--spin-h, 0deg)); }
+
+.title-mascot-icon .title-ering {
+  fill: none;
+  stroke: #2b7c85;
+  stroke-width: 2.2;
+  stroke-opacity: 0.42;
+  stroke-dasharray: 2 10;
+  transition: opacity 0.24s ease;
+}
+
+/* 白/纸底色上使用深青绿电子，保证可见度。 */
+.title-mascot-icon .title-electron { fill: #0d7f89; }
+.title-mascot-icon .title-eo { transition: opacity 0.22s ease; }
+.title-mascot-icon .title-electron {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.36s ease, opacity 0.3s ease;
+}
+
+/* 断裂：键消失，四个氢原子向外飞散，电子脱轨，碳原子表情发懵。 */
+.title-mascot-icon .title-bond { transition: opacity 0.16s ease; }
+.title-mascot-icon .title-atom { transition: transform 0.46s cubic-bezier(0.18, 0.8, 0.25, 1); }
+/* 氢原子呼吸由 JS 跟随轨道角度：每半圈完整呼吸一次（最大→最小→最大），四颗错开相位；基径已统一，幅度约 ±6%。 */
+.title-mascot-icon .title-atom {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: var(--hydrogen-scale, 1);
+  will-change: scale;
+}
+.title-mascot-icon .title-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(var(--look-x, 0px), var(--look-y, 0px));
+  transition: opacity 0.16s ease;
+  will-change: transform;
+}
+.title-mascot-icon .title-x-eyes { opacity: 0; transition: opacity 0.16s ease; pointer-events: none; }
+
+.title-mascot-icon.is-broken .title-bond { opacity: 0; }
+.title-mascot-icon.is-broken .title-atom-a { transform: translate(-44px, -30px) scale(0.76) rotate(-14deg); }
+.title-mascot-icon.is-broken .title-atom-b { transform: translate(40px, -38px) scale(0.74) rotate(11deg); }
+.title-mascot-icon.is-broken .title-atom-c { transform: translate(-34px, 42px) scale(0.78) rotate(16deg); }
+.title-mascot-icon.is-broken .title-atom-d { transform: translate(42px, 36px) scale(0.74) rotate(-10deg); }
+.title-mascot-icon.is-broken .title-eo { opacity: 0.1; }
+.title-mascot-icon.is-broken .title-electron { opacity: 0; transform: scale(2.6); }
+.title-mascot-icon.is-broken .title-ering { opacity: 0.04; }
+.title-mascot-icon.is-blinking .title-eye { transform: translate(var(--look-x, 0px), var(--look-y, 0px)) scaleY(0.07); transition: transform 0.07s ease-in, opacity 0.16s ease; }
+.title-mascot-icon.is-broken .title-eye { opacity: 0; transform: translate(0, 0); }
+.title-mascot-icon.is-broken .title-x-eyes { opacity: 1; }
+
+/* 重组时原子与电子回到原位；去掉 is-broken 后由 transition 自然回弹。 */
+.title-mascot-icon.is-reforming .title-bond { opacity: 0.72; }
+.title-mascot-icon.is-reforming .title-eo { opacity: 0.72; }
+
+.title-mascot-foot {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  padding-bottom: 2px;
+  z-index: 2;
+}
+
+.title-mascot-kicker {
+  color: #4e8992;
+  font: 700 9px/1.4 var(--mono);
+  letter-spacing: 0.22em;
+  overflow: visible;
+}
+
+.title-mascot-status {
+  /* 中文状态使用 UI 字体（不再走等宽字体的中文回退），行高 1.7 + 底部内边距，字形下缘不再贴边。 */
+  display: inline-block;
+  color: #7c7770;
+  font: 600 11px/1.7 var(--ui);
+  letter-spacing: 0.08em;
+  padding: 0 2px 2px;
+  overflow: visible;
+  transition: color 0.22s ease;
+}
+
+.title-mascot-status.is-hot { color: #a86a42; }
+.title-mascot-status.is-broken { color: #b44f43; }
+
+.title-mascot-hint {
+  position: absolute;
+  top: calc(100% + 54px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding-bottom: 2px;
+  color: #9a958d;
+  font: 500 10.5px/1.7 var(--ui);
+  letter-spacing: 0.06em;
+  text-align: center;
+  overflow: visible;
+}
+
+@media (max-width: 1240px) {
+  .title-mascot-slot { margin: 4px auto 72px; }
+}
+
+@media (max-width: 760px) {
+  .title-mascot-slot { width: min(260px, 68vw); height: 260px; margin-bottom: 66px; }
+  .title-mascot-kicker { font-size: 8px; }
+  .title-mascot-status { font-size: 9px; }
+  .title-mascot-hint { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-mascot-icon .title-eo,
+  .title-mascot-icon .title-orbit { transform: none !important; }
+  .title-mascot-icon .title-bond,
+  .title-mascot-icon .title-atom,
+  .title-mascot-icon .title-electron,
+  .title-mascot-icon .title-eye { transition: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-mascot-icon .title-atom { scale: 1; }
+}

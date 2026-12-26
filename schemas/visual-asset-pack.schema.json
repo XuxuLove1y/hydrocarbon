@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://v-model.local/schemas/visual-asset-pack.schema.json",
+  "title": "V-model Visual Asset Pack",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "assets"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "bundleId": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "archiveName": {
+          "type": "string"
+        },
+        "importedAt": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "file",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "entityName": {
+            "type": "string"
+          },
+          "entityKind": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "portrait",
+              "expression",
+              "pose",
+              "icon",
+              "scene",
+              "map",
+              "background",
+              "emblem",
+              "image",
+              "unknown"
+            ]
+          },
+          "match": {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string"
+              },
+              "entityName": {
+                "type": "string"
+              },
+              "entityKind": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              },
+              "method": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "custom": {
+            "type": "boolean"
+          },
+          "customEntity": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "url": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "variation": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string"
+              },
+              "expression": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "outfit": {
+                "type": "string"
+              },
+              "situation": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "weather": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "expression": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "outfit": {
+                  "type": "string"
+                },
+                "situation": {
+                  "type": "string"
+                },
+                "pose": {
+                  "type": "string"
+                },
+                "time": {
+                  "type": "string"
+                },
+                "weather": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                },
+                "parentId": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "",
+        "character",
+        "environment",
+        "item"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

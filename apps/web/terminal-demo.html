@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+  <title>烃 · 终端</title>
+  <link rel="stylesheet" href="features/terminal-demo.css">
+  <link rel="stylesheet" href="features/scrollbars.css">
+</head>
+<body>
+  <main class="terminal-page">
+    <div class="terminal-fit" id="terminalFit">
+      <section class="terminal-window" id="terminalWindow" aria-label="终端 HUD Demo">
+        <div class="terminal-titlebar">
+          <span class="terminal-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="terminal-title-status">—</span>
+        </div>
+        <aside class="terminal-sidebar" aria-label="终端导航">
+          <nav class="terminal-tabs" id="terminalTabs">
+            <button class="terminal-tab active" type="button" data-view="home" title="首页"><span class="terminal-tab-code">00</span>系统</button>
+            <button class="terminal-tab" type="button" data-view="messages" title="通讯"><span class="terminal-tab-code">01</span>消息</button>
+            <button class="terminal-tab" type="button" data-view="schedule" title="日程"><span class="terminal-tab-code">02</span>时间表</button>
+            <button class="terminal-tab" type="button" data-view="orders" title="订单"><span class="terminal-tab-code">03</span>补给单</button>
+            <button class="terminal-tab" type="button" data-view="shop" title="商店"><span class="terminal-tab-code">04</span>交易</button>
+            <button class="terminal-tab" type="button" data-view="device" title="设备"><span class="terminal-tab-code">05</span>终端</button>
+          </nav>
+          <div class="terminal-sidebar-foot">
+            <div class="terminal-connection"><span class="status-dot"></span>连接正常</div>
+            <div>电量 82% · 信号良好</div>
+          </div>
+        </aside>
+        <section class="terminal-content" id="terminalContent" aria-live="polite"></section>
+        <div class="terminal-modal-backdrop" id="terminalModal" hidden>
+          <div class="terminal-modal" id="terminalModalBody" role="dialog" aria-modal="true"></div>
+        </div>
+        <div class="terminal-modal-backdrop supplier-backdrop" id="supplierModal" hidden>
+          <div class="supplier-modal-card" id="supplierModalBody" role="dialog" aria-modal="true" aria-label="联系供货商"></div>
+        </div>
+      </section>
+    </div>
+    <div class="terminal-demo-note">
+      <span>标准终端 · 终端链路</span>
+      <a href="/apps/web/#/strict">返回游戏</a>
+    </div>
+  </main>
+  <div class="terminal-toast" id="terminalToast"></div>
+  <script type="module" src="features/terminal-demo.js"></script>
+  <script src="/apps/web/features/mobile-ui.js"></script>
+</body>
+</html>

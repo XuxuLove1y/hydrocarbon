@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="人物剪影占位">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EFECE5"/><stop offset="1" stop-color="#E1DDD5"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#2F6D75" stop-opacity=".13"/><stop offset="1" stop-color="#2F6D75" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#paper)"/>
+  <rect width="256" height="256" fill="url(#halo)"/>
+  <circle cx="128" cy="128" r="104" fill="none" stroke="#2F6D75" stroke-opacity=".2" stroke-width="1.5"/>
+  <circle cx="128" cy="128" r="95" fill="none" stroke="#2F6D75" stroke-opacity=".1" stroke-width="1" stroke-dasharray="2 7"/>
+  <g fill="#272525">
+    <path d="M28 256 C30 216 54 190 92 177 L99 164 C105 154 107 144 107 134 L107 124 L149 124 L149 134 C149 144 151 154 157 164 L164 177 C202 190 226 216 228 256 Z"/>
+    <rect x="107" y="112" width="42" height="48" rx="12"/>
+    <circle cx="128" cy="96" r="40"/>
+    <circle cx="88" cy="102" r="8"/>
+    <circle cx="168" cy="102" r="8"/>
+    <path d="M72 110 C68 60 96 38 128 38 C160 38 188 60 184 110 C182 148 180 178 170 196 L150 190 C158 164 160 138 156 114 C148 86 108 86 100 114 C96 138 98 164 106 190 L86 196 C76 178 74 148 72 110 Z"/>
+  </g>
+  <path d="M98 180 C110 191 146 191 158 180" fill="none" stroke="#2F6D75" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <circle cx="184" cy="204" r="4" fill="#C98A3C"/>
+  <rect x=".75" y=".75" width="254.5" height="254.5" fill="none" stroke="#272525" stroke-opacity=".12" stroke-width="1.5"/>
+</svg>

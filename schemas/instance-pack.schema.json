@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vmodel.instance-pack/1",
+  "title": "VM InstancePack",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "worldbooks", "characters"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "worldbooks": {
+      "type": "array",
+      "items": { "type": "object", "required": ["id", "name", "entries"] }
+    },
+    "characters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "characterState": { "type": "object" }
+        }
+      }
+    },
+    "characterStates": {
+      "type": "object",
+      "additionalProperties": { "type": "object" }
+    },
+    "items": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "visualAssets": { "type": "object" },
+    "schedules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["characterId", "entries"],
+        "properties": {
+          "characterId": { "type": "string" },
+          "entries": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "must": { "type": "array" },
+          "allow": { "type": "array" },
+          "deny": { "type": "array" },
+          "other": { "const": "ai-check" }
+        }
+      }
+    },
+    "initialKnowledge": {
+      "type": "object",
+      "additionalProperties": { "type": "object" }
+    },
+    "scenario": { "type": ["object", "null"] },
+    "meta": { "type": "object" }
+  }
+}

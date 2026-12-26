@@ -1,0 +1,186 @@
+/* Embedded importer (setup step 02): natural-height flow + iframe scroll.
+   Fixes the blank/squashed setup card caused by 100dvh flex sizing inside the short iframe. */
+html:has(body.importer-light.is-embedded),
+body.importer-light.is-embedded {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body.importer-light.is-embedded .app {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+body.importer-light.is-embedded.flow-page .app {
+  display: block !important;
+}
+
+body.importer-light.is-embedded .flow-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 8px;
+  gap: 5px;
+  overflow-x: auto;
+  background: rgba(232, 229, 222, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(23, 45, 48, 0.1);
+}
+body.importer-light.is-embedded .flow-nav button {
+  flex: 0 0 auto;
+  min-height: 26px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* Source collection: the outer wizard already names 02 转换并保存; hide the duplicate
+   inner step bar while the upload card is shown so the whole form fits in 844x390. */
+body.importer-light.flow-page.is-embedded:has(#setup:not([hidden])) .flow-nav { display: none !important; }
+
+/* Make the file input reachable on iOS/Android: display:none inputs can fail to open the picker. */
+body.importer-light.is-embedded .drop { position: relative; }
+body.importer-light.is-embedded .drop input[type="file"] {
+  display: block !important;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+/* Errors/success from addFiles + analyze must be visible without scrolling: put status on top. */
+body.importer-light.flow-page.is-embedded #setup .setup-card > .status {
+  order: -1;
+  min-height: 0;
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(48, 107, 116, 0.1);
+  color: #23464b;
+  font-size: 10px;
+  line-height: 1.45;
+}
+body.importer-light.flow-page.is-embedded #setup .setup-card > .status:empty { display: none !important; }
+body.importer-light.flow-page.is-embedded #setup .setup-card > .status[data-kind="info"] { display: none !important; }
+
+/* Flow pages: setup card flows naturally; nothing shrinks or gets clipped. */
+body.importer-light.flow-page.is-embedded .flow-modal {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+body.importer-light.flow-page.is-embedded .flow-modal[hidden] { display: none !important; }
+
+body.importer-light.flow-page.is-embedded .flow-modal .setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  max-width: none;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0;
+  padding: 7px 10px 6px;
+  overflow: visible !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body.importer-light.flow-page.is-embedded .flow-modal .setup-card > * { flex: 0 0 auto !important; }
+
+/* Source setup: the outer flow already names the step; drop the duplicate intro copy. */
+body.importer-light.flow-page.is-embedded #setup > .setup-card > p.muted { display: none; }
+body.importer-light.flow-page.is-embedded #setup .drop {
+  flex: 0 0 auto !important;
+  min-height: 64px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 11px;
+  gap: 3px;
+}
+body.importer-light.flow-page.is-embedded #setup .drop b { font-size: 13px; }
+body.importer-light.flow-page.is-embedded #setup .drop span { font-size: 10px; }
+body.importer-light.flow-page.is-embedded #setup .file-feedback {
+  min-height: 24px;
+  margin: 0;
+  padding: 3px 9px;
+  font-size: 10px;
+}
+body.importer-light.flow-page.is-embedded #setup .file-list { max-height: 84px; }
+body.importer-light.flow-page.is-embedded #setup .bundle-input { margin: 0; gap: 3px; font-size: 10px; }
+body.importer-light.flow-page.is-embedded #setup .bundle-input input { height: 30px; padding: 4px 8px; font-size: 11px; border-radius: 8px; }
+body.importer-light.flow-page.is-embedded #setup .setup-actions { margin: 0; gap: 6px; flex-wrap: wrap; }
+body.importer-light.flow-page.is-embedded #setup .setup-actions .primary,
+body.importer-light.flow-page.is-embedded #setup .setup-actions .ghost {
+  min-height: 28px;
+  min-width: 0;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 10px;
+}
+body.importer-light.flow-page.is-embedded #setup .status { min-height: 0; margin: 0; font-size: 10px; }
+body.importer-light.flow-page.is-embedded #setup .status:empty { display: none; }
+
+/* Publish / review / entity flow cards also flow naturally. */
+body.importer-light.flow-page.is-embedded .flow-modal .setup-card:not(#setup .setup-card) { padding: 10px 12px 12px; }
+body.importer-light.flow-page.is-embedded .flow-modal .setup-card header { margin: 0 0 6px; padding: 0 0 6px; }
+body.importer-light.flow-page.is-embedded .flow-modal .setup-card header h1 { font-size: 20px; }
+body.importer-light.flow-page.is-embedded .flow-modal .setup-card .review-grid { min-height: 0; max-height: none; }
+body.importer-light.flow-page.is-embedded .flow-modal .setup-card .review-list,
+body.importer-light.flow-page.is-embedded .flow-modal .setup-card .entity-body { max-height: 220px; }
+
+/* Convert workbench (analysis/editing) inside the iframe: give it a workable height and scroll. */
+body.importer-light.is-embedded:not(.flow-page) .app {
+  display: grid !important;
+  grid-template-rows: 36px minmax(0, 1fr) 32px !important;
+  min-height: 100dvh !important;
+}
+body.importer-light.is-embedded:not(.flow-page) .main { min-height: 430px; }
+body.importer-light.is-embedded:not(.flow-page) .footer { min-height: 32px; }
+
+/* Inside a narrow iframe the converter workbench gets more room by stacking its three panes. */
+@media (max-width: 1000px) {
+  body.importer-light.is-embedded:not(.flow-page) .main { grid-template-columns: 1fr !important; }
+  body.importer-light.is-embedded:not(.flow-page) .panel.left,
+  body.importer-light.is-embedded:not(.flow-page) .panel.right { max-height: 260px; overflow: auto; }
+  body.importer-light.is-embedded:not(.flow-page) .panel.center { min-height: 360px; }
+}
+
+/* 2026-12-20: convert 视图底部状态条固定在面板下方（不随源列表滚动消失）。 */
+body.importer-light.is-embedded:not(.flow-page) .footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  min-height: 30px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: rgba(232, 229, 222, 0.97);
+  border-top: 1px solid rgba(23, 45, 48, 0.12);
+  box-shadow: 0 -8px 18px rgba(35, 47, 55, 0.08);
+  color: #3c4b51;
+  font-size: 10px;
+}
+body.importer-light.is-embedded:not(.flow-page) .footer .ok { font-weight: 600; }
+body.importer-light.is-embedded:not(.flow-page) .main { padding-bottom: 4px; }
+body.importer-light.is-embedded .left { padding: 8px 10px; gap: 6px; }
+body.importer-light.is-embedded .source-fold[open] .tree { max-height: 26vh; }

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://v-model.local/schemas/worldbook.schema.json",
+  "title": "V-model Worldbook",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "entries"],
+  "properties": {
+    "schemaVersion": { "const": "vmodel.worldbook/1" },
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "scope": { "enum": ["global", "character", "scene"] },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "scanDepth": { "type": "integer", "minimum": 0 },
+        "recursionDepth": { "type": "integer", "minimum": 0 },
+        "tokenBudget": { "type": "integer", "minimum": 0 },
+        "caseSensitive": { "type": "boolean" },
+        "matchWholeWords": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "content", "activation"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "activation": {
+            "type": "object",
+            "required": ["mode", "scope", "logic"],
+            "properties": {
+              "mode": { "enum": ["always", "keyword", "vector", "manual"] },
+              "scope": { "enum": ["global", "character", "scene"] },
+              "characterId": { "type": "string" },
+              "sceneId": { "type": "string" },
+              "keys": { "type": "array", "items": { "type": "string" } },
+              "secondaryKeys": { "type": "array", "items": { "type": "string" } },
+              "logic": { "enum": ["primary", "and_any", "and_all", "not_any", "not_all"] },
+              "scanDepth": { "type": ["integer", "null"], "minimum": 0 },
+              "caseSensitive": { "type": "boolean" },
+              "matchWholeWords": { "type": "boolean" },
+              "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+              "useProbability": { "type": "boolean" },
+              "recursion": {
+                "type": "object",
+                "properties": {
+                  "prevent": { "type": "boolean" },
+                  "exclude": { "type": "boolean" },
+                  "delayUntil": { "type": "integer", "minimum": 0 }
+                },
+                "additionalProperties": false
+              },
+              "group": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "weight": { "type": "number", "minimum": 0 },
+                  "override": { "type": "boolean" }
+                },
+                "additionalProperties": false
+              },
+              "timing": {
+                "type": "object",
+                "properties": {
+                  "sticky": { "type": "integer", "minimum": 0 },
+                  "cooldown": { "type": "integer", "minimum": 0 },
+                  "delay": { "type": "integer", "minimum": 0 }
+                },
+                "additionalProperties": false
+              },
+              "insertion": {
+                "type": "object",
+                "properties": {
+                  "position": { "type": "string" },
+                  "depth": { "type": "integer", "minimum": 0 },
+                  "role": { "type": "string" },
+                  "order": { "type": "number" }
+                },
+                "additionalProperties": false
+              },
+              "budget": {
+                "type": "object",
+                "properties": { "ignore": { "type": "boolean" } },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "knowledge": {
+            "type": "object",
+            "properties": {
+              "mode": { "enum": ["context", "public", "private"] },
+              "factIds": { "type": "array", "items": { "type": "string" } }
+            },
+            "additionalProperties": false
+          },
+          "source": { "type": "object" },
+          "raw": { "type": ["object", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "source": { "type": "object" },
+    "createdAt": { "type": "string" },
+    "updatedAt": { "type": "string" }
+  },
+  "additionalProperties": false
+}

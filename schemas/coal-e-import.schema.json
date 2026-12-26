@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hydrocarbon.local/schemas/coal-e-import.schema.json",
+  "title": "Coal-E Import Bundle",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "converter",
+    "bundle",
+    "sources",
+    "worldbooks",
+    "characterStates",
+    "entities",
+    "relations",
+    "rulePack",
+    "glossary",
+    "stamp"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "coal-e.import/1" },
+    "converter": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "const": "coal-e-importer" },
+        "version": { "type": "string" }
+      }
+    },
+    "bundle": { "type": "object" },
+    "sources": { "type": "array" },
+    "worldbooks": { "type": "array" },
+    "characterStates": {
+      "type": "object",
+      "additionalProperties": { "$ref": "coal-e-character-state.schema.json" }
+    },
+    "entities": { "type": "array" },
+    "relations": { "type": "array" },
+    "rulePack": { "type": "object" },
+    "glossary": { "type": "object" },
+    "stamp": { "type": "object" }
+  },
+  "additionalProperties": true
+}

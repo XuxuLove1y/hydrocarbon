@@ -1,0 +1,699 @@
+{
+  "schemaVersion": 1,
+  "id": "scene-package",
+  "name": "场景包",
+  "description": "默认基础场景包（2026-12-19 通用场景替换版）：16 个通用场景（11 组日夜 + 5 张单张室内/无窗）+ 意识流兜底。",
+  "bundleId": "",
+  "category": "environment",
+  "isDefault": true,
+  "fallbackAssetId": "scene-06",
+  "source": {
+    "provider": "manual",
+    "archiveName": "Desktop/scenes 2026-12-19",
+    "importedAt": "2026-12-19T01:24:56.144Z"
+  },
+  "assets": [
+    {
+      "id": "scene-01",
+      "file": "普通宿舍-现代-白日.webp",
+      "label": "普通宿舍-现代-白日",
+      "description": "通用宿舍 / 单人宿舍 / 双人宿舍 / 卧室，现代室内。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "普通宿舍-现代-夜晚",
+          "time": "夜晚",
+          "file": "普通宿舍-现代-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/普通宿舍-现代-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-01-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/普通宿舍-现代-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-01.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "普通宿舍",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-02",
+      "file": "文职办公室-现代-白日.webp",
+      "label": "文职办公室-现代-白日",
+      "description": "办公室 / 文职办公区 / 办公室内，现代。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "文职办公室-现代-夜晚",
+          "time": "夜晚",
+          "file": "文职办公室-现代-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/文职办公室-现代-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-02-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/文职办公室-现代-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-02.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "文职办公室",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-03",
+      "file": "食堂-现代-白日.webp",
+      "label": "食堂-现代-白日",
+      "description": "食堂 / 主食堂 / 员工餐厅，现代室内。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "食堂-现代-夜晚",
+          "time": "夜晚",
+          "file": "食堂-现代-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/食堂-现代-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-03-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/食堂-现代-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-03.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "食堂",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-04",
+      "file": "走廊-现代-白日.webp",
+      "label": "走廊-现代-白日",
+      "description": "走廊 / 通道 / 舰内走廊，现代室内。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "走廊-现代-夜晚",
+          "time": "夜晚",
+          "file": "走廊-现代-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/走廊-现代-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-04-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/走廊-现代-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-04.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "走廊",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-05",
+      "file": "陆行舰甲板-现代-白日.webp",
+      "label": "陆行舰甲板-现代-白日",
+      "description": "陆行舰甲板 / 表层甲板 / 舰船甲板 / 工业平台。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "陆行舰甲板-现代-夜晚",
+          "time": "夜晚",
+          "file": "陆行舰甲板-现代-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/陆行舰甲板-现代-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-05-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/陆行舰甲板-现代-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-05.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "陆行舰甲板",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-06",
+      "file": "意识流-通用.webp",
+      "label": "意识流-通用",
+      "enabled": true,
+      "fallback": true,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "variation": {
+        "target": ""
+      },
+      "variants": [],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/意识流-通用.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-06.webp",
+      "source": {
+        "collection": "generic",
+        "originalId": "neutral_fallback",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-07",
+      "file": "教室-现代-白日.webp",
+      "label": "教室-现代-白日",
+      "description": "教室 / 培训室 / 阶梯教室 / 讲课空间。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "教室-现代-夜晚",
+          "time": "夜晚",
+          "file": "教室-现代-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/教室-现代-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-07-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/教室-现代-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-07.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "教室",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-08",
+      "file": "起居室-现代-白日.webp",
+      "label": "起居室-现代-白日",
+      "description": "起居室 / 客厅 / 休息区 / 家庭起居。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "起居室-现代-夜晚",
+          "time": "夜晚",
+          "file": "起居室-现代-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/起居室-现代-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-08-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/起居室-现代-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-08.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "起居室",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-09",
+      "file": "荒凉雪原-通用-白日.webp",
+      "label": "荒凉雪原-通用-白日",
+      "description": "雪原 / 荒凉雪原 / 雪地 / 寒冷野外。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "荒凉雪原-通用-夜晚",
+          "time": "夜晚",
+          "file": "荒凉雪原-通用-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/荒凉雪原-通用-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-09-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/荒凉雪原-通用-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-09.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "荒凉雪原",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-10",
+      "file": "荒漠戈壁-通用-白日.webp",
+      "label": "荒漠戈壁-通用-白日",
+      "description": "戈壁 / 荒漠 / 沙漠 / 炎热野外。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "荒漠戈壁-通用-夜晚",
+          "time": "夜晚",
+          "file": "荒漠戈壁-通用-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/荒漠戈壁-通用-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-10-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/荒漠戈壁-通用-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-10.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "荒漠戈壁",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-11",
+      "file": "假日沙滩-通用-白日.webp",
+      "label": "假日沙滩-通用-白日",
+      "description": "假日沙滩 / 海滩 / 沙滩 / 度假海边。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "假日沙滩-通用-夜晚",
+          "time": "夜晚",
+          "file": "假日沙滩-通用-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/假日沙滩-通用-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-11-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/假日沙滩-通用-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-11.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "假日沙滩",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-12",
+      "file": "神秘海滩-通用-白日.webp",
+      "label": "神秘海滩-通用-白日",
+      "description": "神秘海滩 / 海边 / 海岸 / 深沉的海。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "白天",
+      "variation": {
+        "target": ""
+      },
+      "variants": [
+        {
+          "id": "night",
+          "target": "scene",
+          "label": "神秘海滩-通用-夜晚",
+          "time": "夜晚",
+          "file": "神秘海滩-通用-夜晚.webp",
+          "url": "/assets/custom/visual-assets/scene-package/神秘海滩-通用-夜晚.webp",
+          "preview": "/assets/custom/visual-assets/scene-package/previews/scene-12-night.webp",
+          "enabled": true
+        }
+      ],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/神秘海滩-通用-白日.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-12.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "神秘海滩",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-13",
+      "file": "室内温泉-现代.webp",
+      "label": "室内温泉-现代",
+      "description": "室内温泉 / 温泉 / 浴场 / 无窗室内暖光。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "",
+      "variation": {
+        "target": ""
+      },
+      "variants": [],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/室内温泉-现代.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-13.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "室内温泉",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-14",
+      "file": "门诊室-现代.webp",
+      "label": "门诊室-现代",
+      "description": "门诊室 / 诊室 / 医务室 / 医疗。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "",
+      "variation": {
+        "target": ""
+      },
+      "variants": [],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/门诊室-现代.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-14.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "门诊室",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-15",
+      "file": "病房-现代.webp",
+      "label": "病房-现代",
+      "description": "病房 / 住院部 / 医疗 / 病床。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "",
+      "variation": {
+        "target": ""
+      },
+      "variants": [],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/病房-现代.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-15.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "病房",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-16",
+      "file": "商店-现代.webp",
+      "label": "商店-现代",
+      "description": "商店 / 便利店 / 零售 / 小卖部。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "",
+      "variation": {
+        "target": ""
+      },
+      "variants": [],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/商店-现代.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-16.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "商店",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    },
+    {
+      "id": "scene-17",
+      "file": "小餐馆-现代.webp",
+      "label": "小餐馆-现代",
+      "description": "小餐馆 / 餐厅 / 饭馆 / 酒馆。",
+      "enabled": true,
+      "fallback": false,
+      "role": "scene",
+      "entityId": "",
+      "entityName": "",
+      "entityKind": "unknown",
+      "time": "",
+      "variation": {
+        "target": ""
+      },
+      "variants": [],
+      "match": {
+        "entityId": "",
+        "entityName": "",
+        "entityKind": "unknown",
+        "score": 0,
+        "method": "none"
+      },
+      "custom": false,
+      "url": "/assets/custom/visual-assets/scene-package/小餐馆-现代.webp",
+      "preview": "/assets/custom/visual-assets/scene-package/previews/scene-17.webp",
+      "source": {
+        "collection": "generated",
+        "originalId": "小餐馆",
+        "kind": "file"
+      },
+      "defaultEnabled": true
+    }
+  ],
+  "createdAt": "2026-12-19T04:35:00.000Z",
+  "updatedAt": "2026-12-19T01:24:56.144Z"
+}

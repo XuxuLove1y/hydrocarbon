@@ -1,0 +1,143 @@
+/* Light HUD treatment for the importer workbench. */
+:root {
+  --bg: #d7dde0;
+  --panel: #eef0f1;
+  --line: rgba(23, 35, 45, .12);
+  --text: #1d2a32;
+  --muted: #66757d;
+  --gold: #2b3941;
+  --cyan: #5d7c83;
+  --rose: #9e5d5d;
+  --red: #a24f4f;
+}
+html, body {
+  background:
+    radial-gradient(800px 540px at 78% 20%, rgba(126, 145, 156, .14), transparent 64%),
+    linear-gradient(145deg, #e0e4e6, #d4dade 58%, #c8d0d5);
+  color: var(--text);
+}
+.topbar { border-color: var(--line); background: rgba(228, 233, 236, .9); }
+.kicker { color: #5d7c83; }
+.bundle-name, .count { color: #66757d; }
+.bundle-name b { color: #2b3941; }
+.primary { border: 0; background: #2b3941; color: #f2f5f6; box-shadow: 0 8px 18px rgba(35, 47, 55, .14); }
+.ghost { border-color: var(--line); background: rgba(255, 255, 255, .42); color: #53656e; }
+.stages { border-color: var(--line); background: rgba(232, 236, 238, .82); }
+.stage { color: #778891; }
+.stage:not(:last-child):after { background: rgba(23, 35, 45, .1); }
+.stage .dot { border-color: rgba(23, 35, 45, .18); background: #eef0f1; color: #72838c; }
+.stage b { color: #5d7079; }
+.stage span { color: #83929a; }
+.stage.done .dot { border-color: rgba(111, 145, 151, .5); color: #5d7c83; }
+.stage.done b { color: #5d7c83; }
+.stage.active .dot { border-color: #6f9197; color: #4e6b71; box-shadow: 0 0 0 4px rgba(111, 145, 151, .12); }
+.stage.active b { color: #2f4951; }
+.stage.active span { color: #6b7e86; }
+.main { color: var(--text); }
+.panel { border-color: var(--line); background: var(--panel); box-shadow: 0 12px 30px rgba(35, 47, 55, .07); }
+.panel-title em, .tree .row span:last-child, .tree .empty, .metric, .metric b { color: #778891; }
+.tree { color: #4f626b; }
+.tree .row:hover { background: rgba(111, 145, 151, .1); }
+.issuebox { border-color: #b89191; background: rgba(158, 93, 93, .06); color: #735858; }
+.center-head { border-color: var(--line); }
+.center-head h1, .right h2, .setup-card header h1 { color: #1d2a32; }
+.center-head p, .center-foot, .footer, .muted, .status, .rule-meta, .toolbar, .center-foot { color: #6d7d85; }
+.tabs { border-color: var(--line); }
+.tabs button { color: #71818a; }
+.tabs button.on { border-color: rgba(111, 145, 151, .35); background: rgba(132, 173, 178, .14); color: #2f4951; }
+.toolbar { border-color: var(--line); }
+.toolbar input { border-color: var(--line); background: #f7f8f9; color: #1d2a32; }
+.table { color: #4f626b; }
+.tr { border-color: rgba(23, 35, 45, .07); color: #4f626b; }
+.tr.head { background: #e7ebed; color: #74838b; }
+.tr.on { background: rgba(132, 173, 178, .16); }
+.name, .relation-row b, .rule-row b { color: #25363f; }
+.alias, .source, .relation-row span, .rule-row span { color: #778891; }
+.kind { color: #5d7c83; }
+.conf { color: #5d7c83; }
+.issue-row { color: #735858; border-left-color: rgba(158, 93, 93, .4); }
+.right { border-color: var(--line); }
+.rule { border-color: rgba(23, 35, 45, .07); color: #5d7079; }
+.rule b { color: #26373f; }
+.rule span { color: #7d8b93; }
+.gloss span { border-color: rgba(111, 145, 151, .25); color: #56757b; }
+.footer { border-color: var(--line); background: rgba(228, 233, 236, .88); }
+.footer .ok { color: #5d7c83; }
+.lib { }
+.modal { background: rgba(38, 48, 54, .42); }
+.setup-card { border-color: var(--line); background: #eef0f1; box-shadow: 0 24px 70px rgba(35, 47, 55, .22); }
+.setup-card header button { border-color: var(--line); color: #66757d; }
+.drop { border-color: rgba(111, 145, 151, .4); background: rgba(132, 173, 178, .1); color: #4f626b; }
+.drop span, .file-list, .file-row, .file-row span:last-child { color: #778891; }
+.bundle-input, .bundle-input input { color: #4f626b; }
+.bundle-input input { border-color: var(--line); background: #f7f8f9; }
+.report { border-color: var(--line); background: rgba(255, 255, 255, .35); }
+.report div { border-color: rgba(23, 35, 45, .07); color: #6d7d85; }
+.report b { color: #2b3c45; }
+.ack { color: #5b6d75; }
+.review-list, .review-detail { border-color: var(--line); background: #f7f8f9; color: #4f626b; }
+.review-item { border-color: rgba(23, 35, 45, .07); color: #53656e; }
+.review-item:hover, .review-item.on { background: rgba(132, 173, 178, .15); color: #24363f; }
+.review-item span { color: #7a8991; }
+.review-detail h3 { color: #1d2a32; }
+.review-detail .tag { color: #5d7c83; }
+.review-detail pre, .review-detail { color: #5d6e77; }
+.review-detail button { border-color: rgba(111, 145, 151, .4); color: #4f6d73; }
+.entity-meta { color: #6d7d85; }
+.entity-meta span { border-color: var(--line); }
+.entity-body, .entity-body pre { color: #4f626b; }
+.entity-body b { color: #25363f; }
+.relation-row, .rule-row { border-color: rgba(23, 35, 45, .07); color: #4f626b; }
+.relation-row button, .rule-row button, .issue-row button { border-color: rgba(158, 93, 93, .3); color: #9e5d5d; }
+.constraint-toolbar, .constraint-empty, .constraint-head span { color: #6d7d85; }
+.constraint-card { border-color: rgba(23, 35, 45, .08); }
+.constraint-head b { color: #24363f; }
+.constraint-field span { color: #6d7d85; }
+.constraint-field textarea { border-color: var(--line); background: #f7f8f9; color: #34464f; }
+.constraint-toolbar button, .constraint-card button { border-color: rgba(111, 145, 151, .35); background: rgba(132, 173, 178, .12); color: #4f6d73; }
+.constraint-modified { border-color: rgba(164, 122, 63, .35); color: #8e6a34; }
+@media (max-width: 1050px) {
+  .main { grid-template-columns: 190px minmax(0, 1fr) 240px; }
+}
+@media (max-width: 820px) {
+  .app { height: auto; min-height: 100dvh; grid-template-rows: 48px auto auto; }
+  .main { grid-template-columns: 1fr; }
+  .tr { grid-template-columns: 44px minmax(90px, 1fr) minmax(100px, 1fr) 70px 40px; }
+}
+
+@media (max-height: 420px) {
+  .modal { padding: 6px; }
+  .setup-card { width: min(620px, 98vw); max-height: calc(100vh - 12px); overflow: auto; padding: 9px 12px; }
+  .setup-card header h1 { margin-top: 2px; font-size: 18px; }
+  .setup-card header button { padding: 3px 6px; }
+  .drop { margin: 6px 0; padding: 10px; }
+  .bundle-input { margin-top: 4px; }
+  .setup-actions { margin-top: 6px; }
+}
+
+@media (max-height: 330px) {
+  .setup-card { padding: 7px 10px; }
+  .setup-card header p, .setup-card .muted { display: none; }
+  .drop { margin: 4px 0; padding: 8px; }
+  .bundle-input { margin-top: 3px; }
+}
+
+/* In setup, the source-collection dialog is the step panel, not a small floating card. */
+body.importer-light .modal {
+  padding: 0;
+  place-items: stretch;
+  background: transparent;
+  backdrop-filter: none;
+}
+body.importer-light .setup-card {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 22px 26px;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+  overflow: auto;
+}
+body.importer-light .setup-card .setup-actions { margin-top: auto; }
