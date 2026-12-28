@@ -11,7 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "dist", "hydrocarbon-mobile-next");
 const BASE = process.env.MOBILE_BUILD_BASE || "http://127.0.0.1:8787";
 const BUILD_ID = "n" + new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 12);
-const PYTHON = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+const PYTHON = process.env.PYTHON || "C:\\Users\\ROG\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe";
 const FFMPEG = process.env.FFMPEG_PATH || [
   path.join(ROOT, "tmp", "buildtools", "node_modules", "@ffmpeg-installer", "win32-x64", "ffmpeg.exe"),
   path.join(ROOT, "tmp", "buildtools", "node_modules", "ffmpeg-static", "ffmpeg.exe")
@@ -140,17 +140,10 @@ async function main() {
   const visualAssets = { ok: true, packs: (visualAssetsRaw.packs || []).filter((pack) => pack && (pack.isDefault || pack.isBase || pack.id === "scene-package")) };
   const assetPacks = { ok: true, packs: (assetPacksRaw.packs || []).filter((pack) => pack && pack.isBase) };
   const characterAssets = { ok: true, assets: (assetPacks.packs.find((pack) => pack.category === "character")?.characters) || [] };
-  let defaults = { activeProvider: "custom", providerDefaults: {}, aiUsage: null, loreIds: [] };
-  try {
-    const cfg = JSON.parse(await readFile(path.join(ROOT, "config.local.json"), "utf8"));
-    const secrets = JSON.parse(await readFile(path.join(ROOT, "secrets.local.json"), "utf8"));
-    defaults = {
-      activeProvider: cfg.intentProvider || secrets.activeProvider || "custom",
-      providerDefaults: Object.fromEntries(Object.entries(secrets.providers || {}).map(([id, item]) => [id, { baseUrl: item.baseUrl || "", model: item.model || "" }])),
-      aiUsage: cfg.aiUsage || null,
-      loreIds: Array.isArray(cfg.loreIds) ? cfg.loreIds : []
-    };
-  } catch (error) { log("warn: could not read local provider defaults:", error.message); }
+  // 发行包不携带本机 providerDefaults / 自定义/中转接口 URL / 自定义模型名 / 用量与书库偏好。
+  // 自定义（OpenAI 兼容）接口默认留空，由用户自己填写；DeepSeek/OpenAI 只用内置官方地址。
+  const defaults = { activeProvider: "custom", providerDefaults: {}, aiUsage: null, loreIds: [] };
+  log("defaults: providerDefaults disabled for release (custom base/model left blank)");
 
   // ---------- 3) 压缩默认场景包（与旧手机版一致：PNG -> WebP） ----------
   const urlBag = new Set();
@@ -174,7 +167,6 @@ async function main() {
     });
   }
   if (mediaItems.size) {
-    await mkdir(path.join(ROOT, "tmp"), { recursive: true });
     const manifestPath = path.join(ROOT, "tmp", "mobile-next-media.json");
     const summaryPath = path.join(ROOT, "tmp", "mobile-next-media-summary.json");
     await writeFile(manifestPath, JSON.stringify({ items: [...mediaItems.values()].map(({ src, dest, maxWidth, maxHeight, quality }) => ({ src, dest, maxWidth, maxHeight, quality })) }, null, 2), "utf8");
@@ -241,33 +233,20 @@ async function main() {
   const bgmOut = path.join(OUT, "apps", "web", "offline", "content", "bgm");
   const bgmTracks = [];
   let bgmMode = "none";
-  if (existsSync(bgmDir)) {
+  if (existsSync(FFMPEG) && existsSync(bgmDir)) {
     await mkdir(bgmOut, { recursive: true });
     const wavs = (await readdir(bgmDir)).filter((name) => name.endsWith(".wav"));
-    const m4as = (await readdir(bgmDir)).filter((name) => name.endsWith(".m4a"));
-    if (wavs.length && existsSync(FFMPEG)) {
-      let ok = 0;
-      for (const name of wavs) {
-        const target = path.join(bgmOut, name.replace(/\.wav$/i, ".m4a"));
-        const result = spawnSync(FFMPEG, ["-y", "-hide_banner", "-loglevel", "error", "-i", path.join(bgmDir, name), "-vn", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", target], { encoding: "utf8" });
-        if (result.status === 0) { ok += 1; bgmTracks.push(name.replace(/\.wav$/i, ".m4a")); }
-        else log("warn: bgm encode failed", name, (result.stderr || "").slice(0, 160));
-      }
-      bgmMode = ok === wavs.length && wavs.length ? "m4a" : (ok ? "partial" : "none");
-      log("bgm:", ok + "/" + wavs.length, "tracks ->", bgmMode);
-    } else if (m4as.length) {
-      // 公开源码仓随附已压缩的 m4a，无 ffmpeg 时直接复用。
-      for (const name of m4as) {
-        await cp(path.join(bgmDir, name), path.join(bgmOut, name));
-        bgmTracks.push(name);
-      }
-      bgmMode = "m4a";
-      log("bgm:", m4as.length, "tracks copied -> m4a");
-    } else {
-      log("warn: no BGM source; BGM disabled in this build");
+    let ok = 0;
+    for (const name of wavs) {
+      const target = path.join(bgmOut, name.replace(/\.wav$/i, ".m4a"));
+      const result = spawnSync(FFMPEG, ["-y", "-hide_banner", "-loglevel", "error", "-i", path.join(bgmDir, name), "-vn", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", target], { encoding: "utf8" });
+      if (result.status === 0) { ok += 1; bgmTracks.push(name.replace(/\.wav$/i, ".m4a")); }
+      else log("warn: bgm encode failed", name, (result.stderr || "").slice(0, 160));
     }
+    bgmMode = ok === wavs.length && wavs.length ? "m4a" : (ok ? "partial" : "none");
+    log("bgm:", ok + "/" + wavs.length, "tracks ->", bgmMode);
   } else {
-    log("warn: ffmpeg not found and no prebuilt BGM; BGM disabled in this build");
+    log("warn: ffmpeg not found; BGM disabled in this build");
   }
 
   // 终端 iframe（复用桌面 terminal-demo）注入离线 shim

@@ -1,7 +1,5 @@
 // 独立手机版本地存储：IndexedDB 保存读档快照/设置/图鉴/供应商配置；localStorage 作为同步缓存。
 // 无后端：不向任何服务器写入；导出/导入用于备份或与电脑版迁移。
-import { migrateSta1nBaseUrl } from "./offline-util.js";
-
 const DB_NAME = "coal-e-standalone";
 const DB_VERSION = 1;
 const FALLBACK_KEY = "coal-e-standalone-fallback-v1";
@@ -153,25 +151,14 @@ export async function getProviderDefaults() {
   };
   for (const key of Object.keys(builtin)) {
     const preset = providerDefaults[key] || {};
-    const presetBase = migrateSta1nBaseUrl(preset.baseUrl || "");
-    builtin[key] = { ...builtin[key], ...(presetBase ? { baseUrl: presetBase } : {}), ...(preset.model ? { model: preset.model } : {}) };
+    builtin[key] = { ...builtin[key], ...(preset.baseUrl ? { baseUrl: preset.baseUrl } : {}), ...(preset.model ? { model: preset.model } : {}) };
   }
   return { active: defaults.activeProvider || "custom", providers: builtin, aiUsage: defaults.aiUsage || null, loreIds: defaults.loreIds || [] };
 }
 
 export async function readProviderState() {
   const stored = await kvGet("providerState", null);
-  if (stored && stored.providers) {
-    // 一次性迁移：旧 sta1n.ai 被墙后自动切到 cdn.sta1n.cn，用户无需手改；只迁移 sta1n.ai，不碰其他自定义地址。
-    let changed = false;
-    for (const item of Object.values(stored.providers)) {
-      if (!item || typeof item !== "object") continue;
-      const next = migrateSta1nBaseUrl(item.baseUrl || "");
-      if (next && next !== item.baseUrl) { item.baseUrl = next; changed = true; }
-    }
-    if (changed) { try { await kvSet("providerState", stored); } catch (_) {} }
-    return stored;
-  }
+  if (stored && stored.providers) return stored;
   const defaults = await getProviderDefaults();
   return { active: defaults.active, providers: defaults.providers };
 }
