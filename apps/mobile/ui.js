@@ -17,8 +17,12 @@ export function friendlyAiError(error, fallback = "AI 暂时没有返回结果")
   const text = raw.toLowerCase();
   if (!raw) return `${fallback}。可以重试，或到「设置 → 云端模型」检查配置。`;
   if (/abort|timeout|timed out|超时/.test(text)) return "等待太久，AI 没有及时回应。可以再试一次；如果一直这样，请检查网络或换一个模型。";
-  if (/401|403|unauthor|invalid.*key|api[ _-]?key|authentication|密钥|鉴权/.test(text)) return "API Key 无效或已过期。请到「设置 → 云端模型」重新填写 Key，点「保存并启用」，再点「测试连接」确认。";
-  if (/402|429|quota|insufficient|balance|余额|额度|rate limit|too many|限流/.test(text)) return "模型额度不足或请求太频繁。请检查账号余额，稍等一会儿再试。";
+  if (/402|429|quota|insufficient|balance|余额|额度|rate limit|too many|限流/.test(text)) {
+    const extra = /剩余额度|remaining|balance|余额/i.test(raw) ? "（" + raw.slice(0, 140) + "）" : "";
+    return "模型额度不足或请求太频繁。请检查账号余额/额度，稍等或更换 Key 后再试" + extra + "。";
+  }
+  if (/401|unauthor|invalid.*key|api[ _-]?key|authentication|密钥|鉴权/.test(text)) return "API Key 无效或已过期。请到「设置 → 云端模型」重新填写 Key，点「保存并启用」，再点「测试连接」确认。";
+  if (/403|forbidden/.test(text)) return "接口拒绝请求（HTTP 403）：可能是 Key 无权限、该模型未开放，或额度不足。请到「设置 → 云端模型」检查 Key/接口并测试连接；详见技术信息。";
   if (/404|model.*not|not found|模型不存在|不支持|no such model/.test(text)) return "模型名或接口地址不对。请到「设置 → 云端模型」重新读取模型列表，或换一个模型名。";
   if (/failed to fetch|network|load failed|econn|enotfound|dns|连不上|网络/.test(text)) return "连不上模型服务。请检查手机网络，或确认接口地址填写正确（需要 HTTPS）。";
   if (/context length|maximum context|too many tokens|token limit|prompt.*too long|reduce.*length|上下文.*(长|超|不够)|超出.*上下文/.test(text)) return "模型的上下文长度不够（世界书/记忆太长）。请换用支持更长上下文的模型（推荐 DeepSeek），或减少世界书/记忆后再试；详见技术信息。";

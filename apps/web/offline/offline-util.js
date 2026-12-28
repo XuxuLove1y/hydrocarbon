@@ -59,3 +59,20 @@ export function looksLikeNarrationProse(rawText) {
   if (/^(抱歉|对不起|我无法|无法|作为一个|API|Error|错误)/i.test(plain)) return "";
   return plain;
 }
+
+// sta1n.ai 主域被墙后迁移到 cdn.sta1n.cn。HTTPS 页面不能直接请求 http:// 接口（混合内容会被浏览器拦截），
+// 因此统一迁移到 https://cdn.sta1n.cn/v1（该域名支持 HTTPS + CORS）。
+export const STA1N_CDN_BASE = "https://cdn.sta1n.cn/v1";
+export function migrateSta1nBaseUrl(baseUrl) {
+  const value = String(baseUrl || "").trim();
+  if (!value) return value;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    if (/(^|\.)sta1n\.ai$/.test(host)) return STA1N_CDN_BASE;
+    // 新 CDN 同时有 http/https；HTTPS 页面必须用 https，否则浏览器按混合内容拦截。
+    if (host === "cdn.sta1n.cn" || host === "www.cdn.sta1n.cn") return STA1N_CDN_BASE;
+  } catch (_) {}
+  if (/^(?:www\.)?(?:sta1n\.ai|cdn\.sta1n\.cn)(?:\/|$)/i.test(value)) return STA1N_CDN_BASE;
+  return value;
+}

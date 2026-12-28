@@ -135,8 +135,11 @@ export async function listModels(payload = {}) {
 export function friendlyHttpError(status, raw = "") {
   const detail = String(raw || "").replace(/\s+/g, " ").slice(0, 180);
   if (status === 401) return "API Key 无效或已过期（HTTP 401）";
-  if (status === 402) return "API 余额不足（HTTP 402）";
-  if (status === 403) return "API 拒绝请求，可能是余额不足或无权限（HTTP 403）";
+  if (status === 402) return "API 余额不足（HTTP 402）" + (detail ? "：" + detail : "");
+  if (status === 403) {
+    if (/insufficient_user_quota|quota|balance|insufficient|余额|额度|不足/i.test(String(raw || ""))) return "API 余额/额度不足（HTTP 403）" + (detail ? "：" + detail : "");
+    return "API 拒绝请求，可能是 Key 无权限或该模型未开放（HTTP 403）" + (detail ? "：" + detail : "");
+  }
   if (status === 404) return "接口地址或模型不存在（HTTP 404）" + (detail ? "：" + detail : "");
   if (status === 429) return "请求过于频繁或额度受限（HTTP 429），请稍后再试";
   if (status >= 500) return "云端模型服务暂时不可用（HTTP " + status + "）";
