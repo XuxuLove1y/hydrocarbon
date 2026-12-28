@@ -351,7 +351,15 @@ export async function judgeAction(body = {}, bootstrap = null) {
       labelWeights: actionLabelWeights("specialized", preset.name),
       currency: body.currency || null
     });
-    let raw = parseJsonText(await call({ system: prompt.system, user: prompt.user, maxTokens: 2200, temperature: 0.4 }));
+    let raw;
+    try {
+      raw = parseJsonText(await call({ system: prompt.system, user: prompt.user, maxTokens: 2200, temperature: 0.4 }));
+    } catch (firstError) {
+      const firstMessage = String(firstError?.message || "");
+      // 鉴权/余额/超时/网络类错误重试没有意义；JSON 格式/空正文类错误给一次更严格的 JSON 重试。
+      if (/API (401|402|403|404)|无效|余额|未配置|权限|not found|请先|abort|timeout|timed out|超时|failed to fetch|network|load failed|econn|enotfound|context length|maximum context|too many tokens|token limit|上下文.*(长|超|不够)|超出.*上下文|max_tokens|max_completion_tokens/i.test(firstMessage)) throw firstError;
+      raw = parseJsonText(await call({ system: prompt.system + "\n\n【重试】上一次输出不是合法 JSON；这次只返回一个合法 JSON 对象，不要 Markdown、解释或前后缀。", user: prompt.user, maxTokens: 2600, temperature: 0.3 }));
+    }
     let plan = normalizeCustomActionPlan(raw, { input });
     if (planCreatesExistingObject(plan, body.world)) {
       try {
@@ -470,11 +478,8 @@ export async function judgeAction(body = {}, bootstrap = null) {
     };
     generatedBy = action.source || "ai";
   } catch (error) {
-    action = normalizeCustomAction({}, { input });
-    action.source = "fallback";
-    action.failureText = "AI 无法裁决这次行动，使用保守结果。";
-    generatedBy = "fallback";
-    action.fallbackError = error?.message || "judge failed";
+    // 不再静默回退成“自动成功/自动失败”的假裁决：把真实原因交给前端，恢复行动前状态并允许重试。
+    throw new Error("AI 无法裁决这次行动：" + String(error?.message || error || "未知错误"));
   }
   try {
     const guard = repairMoneyAndSaleEffects({ action, steps: action?.steps || [], automations, input: playerInput || input, actor: body.actor || {}, currency: body.currency || null, world: body.world || null });

@@ -3,7 +3,7 @@
 // 复用 /apps/web/offline/* 引擎与 /packages/* 规则；不复用桌面 DOM/CSS。
 import { TITLE_MASCOT_HTML } from "/vendor/title-mascot-markup.js";
 import { initTitleMascot } from "/vendor/title-mascot.js";
-import { $, $$, esc, api, toast, openModal, confirmDialog, loadBuildInfo, getProviders, providerSummary, mountProviderPanel } from "/ui.js";
+import { $, $$, esc, api, toast, openModal, confirmDialog, loadBuildInfo, getProviders, providerSummary, mountProviderPanel, friendlyAiError } from "/ui.js";
 import { exportAll, importAll, resetAll } from "/apps/web/offline/offline-store.js";
 import { loadVisualCatalog } from "/apps/web/features/visual-assets.js";
 import { resolveAvatarFromCatalog } from "/apps/web/features/avatar-directory.js";
@@ -309,6 +309,7 @@ function openScenarioCreator(bootData, catalog = null) {
         const actorId = actorSelect?.value || "";
         if (!actorId) { setStatus("当前书库没有可玩角色，请先回到「导入剧本」检查导入。", "error"); return; }
         generate.disabled = true;
+        generate.textContent = "正在构建…";
         setStatus("正在调用模型构建开局场景（可能需要 10–60 秒）…");
         try {
           const result = await api("/api/strict/scenario/generate", {
@@ -321,7 +322,11 @@ function openScenarioCreator(bootData, catalog = null) {
           await render();
         } catch (error) {
           generate.disabled = false;
-          setStatus("生成失败：" + error.message, "error");
+          generate.textContent = "再试一次";
+          const raw = String(error?.message || error || "").trim();
+          const friendly = friendlyAiError(error, "AI 开局生成失败");
+          const tech = raw && !friendly.includes(raw) ? `（技术信息：${raw.slice(0, 220)}）` : "";
+          setStatus(`生成失败：${friendly}${tech} 没有写入任何开局。请检查模型配置后重试；若反复失败，把这条技术信息发给作者。`, "error");
         }
       });
     }
@@ -1235,6 +1240,55 @@ function onShellFocusOut() {
   }
 }
 
+// 输入框聚焦（尤其是 iOS 软键盘弹出/下拉时）：重算可视高度，并把焦点控件滚到可视区域中间。
+// 键盘被手势下拉、但焦点仍留在输入框时，iOS 可能不派发 focusout / visualViewport resize；
+// 因此额外用 400ms 看门狗对非游戏壳层做视口自愈，避免 --app-vh 停在键盘高度导致内容/输入框消失。
+function onShellFocusIn(event) {
+  const el = event.target;
+  if (!(el instanceof HTMLElement)) return;
+  const tag = String(el.tagName || "").toUpperCase();
+  if (!(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable)) return;
+  if (document.body.dataset.route === "game") return;
+  syncShellViewport();
+  for (const delay of [120, 320, 700, 1100]) {
+    window.setTimeout(() => {
+      if (document.body.dataset.route === "game") return;
+      syncShellViewport();
+      if (!document.contains(el)) return;
+      try { el.scrollIntoView({ block: "center", inline: "nearest" }); } catch (_) {}
+    }, delay);
+  }
+}
+
+// 软键盘弹出导致可视区变小时，把焦点控件重新滚进可视区（避免输入框被键盘/系统条挡住）。
+function revealFocusedShellControl() {
+  if (document.body.dataset.route === "game") return;
+  if (!shellEditableFocused()) return;
+  const el = document.activeElement;
+  if (!(el instanceof HTMLElement)) return;
+  for (const delay of [80, 260]) {
+    window.setTimeout(() => {
+      if (document.body.dataset.route === "game" || !shellEditableFocused()) return;
+      syncShellViewport();
+      if (!document.contains(el)) return;
+      try { el.scrollIntoView({ block: "center", inline: "nearest" }); } catch (_) {}
+    }, delay);
+  }
+}
+
+let shellViewportWatchdog = 0;
+function startShellViewportWatchdog() {
+  if (shellViewportWatchdog) return;
+  shellViewportWatchdog = window.setInterval(() => {
+    try {
+      if (document.visibilityState !== "visible") return;
+      if (document.body.dataset.route === "game") return;
+      if (!shellEditableFocused()) resetDocumentScroll();
+      syncShellViewport();
+    } catch (_) {}
+  }, 400);
+}
+
 /* ============================================================
    路由
    ============================================================ */
@@ -1283,11 +1337,15 @@ window.addEventListener("orientationchange", () => {
   for (const delay of [120, 360, 800]) window.setTimeout(() => { syncShellViewport(); if (!shellEditableFocused()) resetDocumentScroll(); }, delay);
 });
 window.visualViewport?.addEventListener("resize", syncShellViewport);
-window.visualViewport?.addEventListener("scroll", () => { if (!shellEditableFocused()) { resetDocumentScroll(); syncShellViewport(); } });
+window.visualViewport?.addEventListener("resize", revealFocusedShellControl);
+window.addEventListener("resize", revealFocusedShellControl);
+window.visualViewport?.addEventListener("scroll", () => { if (!shellEditableFocused()) resetDocumentScroll(); syncShellViewport(); });
 window.addEventListener("scroll", () => { if (!shellEditableFocused()) resetDocumentScroll(); }, { passive: true });
 window.addEventListener("pageshow", resumeShellViewport);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") resumeShellViewport(); });
+document.addEventListener("focusin", onShellFocusIn);
 document.addEventListener("focusout", onShellFocusOut);
+startShellViewportWatchdog();
 window.addEventListener("focus", () => { try { window.__mobileCheckForUpdate?.(); } catch (_) {} });
 syncShellViewport();
 render();

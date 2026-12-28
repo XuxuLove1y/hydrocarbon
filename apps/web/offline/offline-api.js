@@ -7,7 +7,7 @@ import { judgeAction } from "./offline-interpreter.js";
 import { narrate, auditNarration, segmentReader } from "./offline-narration.js";
 import { terminalChat, friendReview, supplierOffer, evaluateCommitment, actorIntents, shopBrowse, shopQuote } from "./offline-terminal.js";
 import { getCodex, encounterCodex, deleteCodex } from "./offline-codex.js";
-import { buildScenarioPrompt, normalizeStrictScenario, fallbackScenario, detectWorldbookTimePoint, findWorldbookSceneGuides } from "/packages/framework/src/scenario.js";
+import { buildScenarioPrompt, normalizeStrictScenario, promptEchoScore, detectWorldbookTimePoint, findWorldbookSceneGuides } from "/packages/framework/src/scenario.js";
 import { resolveScenarioTimePoint, defaultScenarioSchedule } from "/packages/framework/src/scenario-time.js";
 import { evaluateWorldbook } from "/packages/worldbook/src/index.js";
 import { normalizeVenue, applyShopProposal, normalizeShopProposal } from "/packages/framework/src/venue.js";
@@ -74,8 +74,8 @@ async function generateScenario(body = {}) {
   const worldbooks = boot.worldbooks || [];
   const currentTime = boot.worldbookTime || detectWorldbookTimePoint(worldbooks);
   const sceneGuides = findWorldbookSceneGuides(worldbooks);
-  let prompt = String(body.prompt || "").trim();
-  const customPrompt = Boolean(prompt);
+  const playerPrompt = String(body.prompt || "").trim();
+  let prompt = playerPrompt;
   if (!prompt && !currentTime) throw new Error("世界书没有明确时间参考，请填写自定义开局描述");
   if (!prompt) prompt = "参考世界书提供的时间与时代背景，从一个普通时刻开始";
   const worldModelLore = [];
@@ -105,42 +105,76 @@ async function generateScenario(body = {}) {
       if (lore.join("\n").length > 10000) break;
     }
   }
-  const context = {
+  const loreText = lore.join("\n\n").slice(0, 12000);
+  const modelLoreText = worldModelLore.join("\n\n").slice(0, 16000);
+  const fullContext = {
     actor, prompt,
     entities,
-    lore: lore.join("\n\n").slice(0, 12000),
+    lore: loreText,
     currentTime, sceneGuides,
     ownerships: boot.ownerships || [],
     affiliations: boot.affiliations || [],
-    worldModelLore: worldModelLore.join("\n\n").slice(0, 16000)
+    worldModelLore: modelLoreText
   };
-  const promptText = buildScenarioPrompt(context);
+  // 小上下文模型 / 长世界书兜底：第二次尝试只带最关键的世界书片段，避免“prompt 超长”直接失败。
+  const slimContext = {
+    ...fullContext,
+    entities: entities.slice(0, 80),
+    lore: loreText.slice(0, 6000),
+    worldModelLore: modelLoreText.slice(0, 8000),
+    sceneGuides: (sceneGuides || []).slice(0, 8),
+    ownerships: (fullContext.ownerships || []).slice(0, 60),
+    affiliations: (fullContext.affiliations || []).slice(0, 80)
+  };
   let scenario = null;
-  let generatedBy = "ai";
-  try {
-    const result = await complete({ system: promptText.system, user: promptText.user, maxTokens: 7000, temperature: 0.5 });
-    const raw = parseJsonText(result.text);
-    scenario = normalizeStrictScenario(raw, { actor: context.actor, prompt });
-  } catch (error) {
-    generatedBy = "fallback";
-    scenario = normalizeStrictScenario(fallbackScenario({ actor: context.actor, prompt }), { actor: context.actor, prompt });
-    scenario.generatedBy = "fallback";
-    scenario.generationError = error.message;
+  let lastError = null;
+  let attempts = 0;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    attempts = attempt + 1;
+    const retry = attempt > 0;
+    const context = retry ? slimContext : fullContext;
+    const promptText = buildScenarioPrompt(context);
+    const reason = lastError ? String(lastError.message || lastError).slice(0, 180) : "";
+    const retryNote = retry
+      ? `\n\n<RETRY_NOTE>${reason ? "上一次生成失败：" + reason + "。" : ""}这一次必须直接写一个发生在游戏世界里的具体开场：opening 第一段以「第1天 星期X HH:MM」开头，写角色此刻的地点、动作、感官细节、在场人物反应或对白；绝不要复述、照抄 PLAYER_PROMPT 原文或把它当正文；不要出现「玩家」「开局描述」「提示词」等元叙述词；actions 至少 3 个。只返回一个合法 JSON 对象，不要 Markdown/解释。</RETRY_NOTE>`
+      : "";
+    try {
+      const result = await complete({
+        system: promptText.system + (retry ? "\n\n【重试】上一次输出不可用；这次只返回一个合法 JSON 对象，opening 必须是具体场景，不能复述 PLAYER_PROMPT。" : ""),
+        user: promptText.user + retryNote,
+        maxTokens: retry ? 16000 : 12000,
+        temperature: retry ? 0.6 : 0.5
+      });
+      const raw = parseJsonText(result.text);
+      const candidate = normalizeStrictScenario(raw, { actor: context.actor, prompt });
+      const echo = promptEchoScore(candidate.opening, prompt);
+      if (echo >= 0.5) {
+        throw new Error("AI 把开局描述复述成了开场白，没有写成具体场景");
+      }
+      if (!candidate.actions?.length) throw new Error("AI 返回的开局缺少行动卡");
+      scenario = candidate;
+      break;
+    } catch (error) {
+      lastError = error;
+      const message = String(error?.message || error || "");
+      // 配置/鉴权类错误重试不会变好，直接报错，避免用户干等两轮。
+      if (/API (401|402|403|404)|无效|余额|未配置|权限|not found|请先/.test(message)) break;
+    }
   }
-  if (!scenario?.actions?.length) {
-    scenario = normalizeStrictScenario(fallbackScenario({ actor: context.actor, prompt }), { actor: context.actor, prompt });
-    generatedBy = "fallback";
+  if (!scenario) {
+    const raw = String(lastError?.message || lastError || "未知错误");
+    throw new Error(`AI 开局生成失败${attempts > 1 ? "（已重试）" : ""}：${raw}`);
   }
-  scenario.generatedBy = scenario.generatedBy || generatedBy;
+  scenario.generatedBy = "ai";
   scenario.bundleId = bundleId;
   scenario.sourceLibraryId = library.id;
-  scenario.prompt = prompt;
+  scenario.prompt = playerPrompt || prompt;
   scenario.timePoint = resolveScenarioTimePoint({ opening: scenario.opening || "", timePoint: scenario.timePoint || null, currentTime });
   scenario.worldbookTime = currentTime || null;
   scenario.schedule = Array.isArray(scenario.schedule) && scenario.schedule.length ? scenario.schedule : defaultScenarioSchedule();
   scenario.createdAt = new Date().toISOString();
   await saveScenario(scenario, library.id);
-  return { ok: true, scenario, library, generatedBy: scenario.generatedBy };
+  return { ok: true, scenario, library, generatedBy: "ai", attempts };
 }
 
 async function handleCore(request, url) {

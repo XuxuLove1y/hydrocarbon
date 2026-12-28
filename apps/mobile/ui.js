@@ -21,7 +21,11 @@ export function friendlyAiError(error, fallback = "AI 暂时没有返回结果")
   if (/402|429|quota|insufficient|balance|余额|额度|rate limit|too many|限流/.test(text)) return "模型额度不足或请求太频繁。请检查账号余额，稍等一会儿再试。";
   if (/404|model.*not|not found|模型不存在|不支持|no such model/.test(text)) return "模型名或接口地址不对。请到「设置 → 云端模型」重新读取模型列表，或换一个模型名。";
   if (/failed to fetch|network|load failed|econn|enotfound|dns|连不上|网络/.test(text)) return "连不上模型服务。请检查手机网络，或确认接口地址填写正确（需要 HTTPS）。";
-  if (/json|parse|unexpected token|格式/.test(text)) return "AI 返回的内容格式不对。可以再试一次；连续出现请换一个模型。";
+  if (/context length|maximum context|too many tokens|token limit|prompt.*too long|reduce.*length|上下文.*(长|超|不够)|超出.*上下文/.test(text)) return "模型的上下文长度不够（世界书/记忆太长）。请换用支持更长上下文的模型（推荐 DeepSeek），或减少世界书/记忆后再试；详见技术信息。";
+  if (/截断|finish_reason=length|truncated/.test(text)) return "模型输出被截断（finish_reason=length）：可能是推理内容占用了输出上限。请换输出上限更大的模型，或减少世界书/记忆后重试；详见下方技术信息。";
+  if (/返回为空|empty|finish_reason|reasoning|推理内容|没有返回正文/.test(text)) return "模型没有返回正文（输出可能被截断、被推理内容占用，或接口格式不兼容）。请换一个模型（如 DeepSeek）或重试；详见下方技术信息。";
+  if (/max_tokens|max_completion_tokens|unsupported.*param|unknown.*param|invalid.*param/.test(text)) return "模型接口不支持当前请求参数（如 max_tokens）。请换用兼容 OpenAI 的模型/接口后重试；详见技术信息。";
+  if (/json|parse|unexpected token|格式/.test(text)) return "AI 返回的内容格式不对。可以再试一次；连续出现请换一个模型；详见技术信息。";
   if (/cors|跨域/.test(text)) return "模型接口不允许浏览器直连（跨域）。请换一个支持浏览器直连的接口，或使用中转地址。";
   return `${fallback}：${raw}。可以重试，或到「设置 → 云端模型」检查配置。`;
 }
@@ -147,7 +151,11 @@ export async function mountProviderPanel(container, { onSaved, onChanged } = {})
         </div>
         <div class="field">
           <label for="pvKey">④ 接口密钥（只保存在本机）</label>
-          <input id="pvKey" data-pv-key type="password" autocomplete="off" placeholder="${current.configured ? "已配置，留空表示不修改" : "输入接口密钥"}" value="">
+          <div class="key-input-row">
+            <input id="pvKey" data-pv-key class="key-masked" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-1p-ignore data-lpignore="true" data-bwignore="true" placeholder="${current.configured ? "已配置，留空表示不修改" : "输入接口密钥"}" value="">
+            <button type="button" class="key-btn" data-pv-paste aria-label="从剪贴板粘贴接口密钥">粘贴</button>
+            <button type="button" class="key-btn" data-pv-reveal aria-pressed="false" aria-label="显示或隐藏接口密钥">显示</button>
+          </div>
         </div>
         <div class="model-fetch-row">
           <button type="button" class="link-btn" data-pv-fetch-models>从接口获取模型列表</button>
@@ -172,6 +180,36 @@ export async function mountProviderPanel(container, { onSaved, onChanged } = {})
   }
 
   function bind(current) {
+    const keyInput = container.querySelector("[data-pv-key]");
+    const pasteBtn = container.querySelector("[data-pv-paste]");
+    const revealBtn = container.querySelector("[data-pv-reveal]");
+    const setMasked = (masked) => {
+      if (!keyInput) return;
+      keyInput.classList.toggle("key-masked", masked);
+      if (revealBtn) {
+        revealBtn.textContent = masked ? "显示" : "隐藏";
+        revealBtn.setAttribute("aria-pressed", masked ? "false" : "true");
+      }
+    };
+    setMasked(true);
+    revealBtn?.addEventListener("click", () => { setMasked(!keyInput.classList.contains("key-masked")); });
+    pasteBtn?.addEventListener("click", async () => {
+      if (!keyInput) return;
+      let pasted = "";
+      try {
+        if (navigator.clipboard?.readText) pasted = String(await navigator.clipboard.readText() || "");
+      } catch (_) {}
+      if (pasted.trim()) {
+        keyInput.value = pasted.trim();
+        keyInput.dispatchEvent(new Event("input", { bubbles: true }));
+        setMasked(true);
+        status("已从剪贴板粘贴接口密钥；确认后点「保存并启用」。", "ok");
+        return;
+      }
+      // 浏览器拒绝读剪贴板（或剪贴板为空）时，把焦点交还输入框，让用户长按粘贴。
+      try { keyInput.focus(); keyInput.setSelectionRange(keyInput.value.length, keyInput.value.length); } catch (_) {}
+      status("没有读到剪贴板文字。已把光标放回输入框：请长按输入框选择「粘贴」，或再点一次「粘贴」。", "warn");
+    });
     const select = container.querySelector("[data-pv-select]");
     select?.addEventListener("change", () => {
       state.current = select.value;
@@ -182,6 +220,7 @@ export async function mountProviderPanel(container, { onSaved, onChanged } = {})
         const keyInput = container.querySelector("[data-pv-key]");
         keyInput.value = "";
         keyInput.placeholder = picked.configured ? "已配置，留空表示不修改" : "输入接口密钥";
+        setMasked(true);
         const picks = container.querySelector("[data-pv-model-picks]");
         if (picks) { picks.hidden = true; picks.innerHTML = ""; }
         const clearBtn = container.querySelector("[data-pv-clear]");
@@ -243,6 +282,7 @@ export async function mountProviderPanel(container, { onSaved, onChanged } = {})
         state.current = state.data.activeId || provider;
         keyInput.value = "";
         keyInput.placeholder = "已配置，留空表示不修改";
+        setMasked(true);
         const clearBtn = container.querySelector("[data-pv-clear]");
         if (clearBtn) clearBtn.hidden = false;
         status(`已保存并启用：${result.provider?.label || provider} · ${result.provider?.model || model}`, "ok");
@@ -266,7 +306,7 @@ export async function mountProviderPanel(container, { onSaved, onChanged } = {})
         const refreshed = providerById(provider);
         if (refreshed) {
           const keyInput = container.querySelector("[data-pv-key]");
-          if (keyInput) { keyInput.value = ""; keyInput.placeholder = "输入接口密钥"; }
+          if (keyInput) { keyInput.value = ""; keyInput.placeholder = "输入接口密钥"; setMasked(true); }
           const clearBtn = container.querySelector("[data-pv-clear]");
           if (clearBtn) clearBtn.hidden = !refreshed.configured;
         }

@@ -435,6 +435,9 @@ export function buildScenarioPrompt({ actor, prompt, entities = [], lore = "", c
     "场景应体现玩家描述，但不要编造 Worldbook 之外的重大设定。",
     "CURRENT_TIME 是世界书提供的历史 / 时代参考，不要求开局场景与它明确勾稽；它不是必须完成的任务，也不强制场景发生在那个时刻。",
     "如果 PLAYER_PROMPT 不为空，它就是玩家的自定义开局，优先级高于 CURRENT_TIME 和 CURRENT_SCENE_GUIDE；不要为了对齐世界书时间点而改写玩家描述。",
+    "PLAYER_PROMPT 只是导演要求 / 设定摘要，绝不能原样复述、照抄、逐句改写，或把其中的年份、设定说明、人物清单、办公室闲聊描述直接当成 opening 正文。",
+    "opening 必须是一段真正发生在游戏世界里的开场：第1天 星期X HH:MM 的具体时刻、角色所在的地点、正在发生的动作、感官细节、在场人物反应或对白；把 PLAYER_PROMPT 的要求化成场景，而不是复述要求。",
+    "如果 PLAYER_PROMPT 本身像一段剧情梗概或设定说明，请从中挑一个具体瞬间落地（例如角色此刻正在做的事、看到的东西、听到的一句话），不要把梗概当正文；开场白里不要出现「玩家」「开局描述」「提示词」等元叙述词。",
     "只有 PLAYER_PROMPT 没有指定时间时，才可以把 CURRENT_TIME 作为时间背景；如果 CURRENT_TIME 也不存在，则使用一个普通时刻，不要凭空编造精确时间点。",
     "如果 CURRENT_SCENE_GUIDE 存在，它只是世界书提供的接入建议；当它与 PLAYER_PROMPT 冲突时，以 PLAYER_PROMPT 为准。"
   ].join("\n");
@@ -456,12 +459,14 @@ export function buildScenarioPrompt({ actor, prompt, entities = [], lore = "", c
 }
 
 export function fallbackScenario({ actor, prompt }) {
+  // 注意：这是“AI 没有给出可用内容”时的占位开局，绝不能把玩家 prompt 当正文复述；
+  // 生成失败时由调用方明确报错并重试，而不是把 prompt 原样展示成开场白。
   const name = actor?.name || "角色";
-  const opening = text(prompt, "你在一个陌生的地方醒来。") + "\n\n你还没有明确的计划，只能先观察周围。";
+  const opening = "你抵达了一处陌生的地方，四下安静得能听见自己的呼吸。\n\n你还没有明确的计划，只能先观察周围。";
   return {
     schemaVersion: "vmodel.strict.scenario/1",
     id: "scenario-" + slug(name, "character"),
-    title: "开局：" + text(prompt, "未命名场景").slice(0, 28),
+    title: "未命名场景",
     opening,
     scene: {
       name: "开局地点",
@@ -518,6 +523,26 @@ export function fallbackScenario({ actor, prompt }) {
     ],
     generatedBy: "fallback"
   };
+}
+
+// 判断 opening 是否把玩家的开局描述（prompt）照抄/复述成了正文。
+// AI 微调时间或补一句环境不算复述；只有开场白大量命中 prompt 的连续片段、或直接以 prompt 开头时才算。
+export function promptEchoScore(opening, prompt) {
+  const norm = (value) => String(value || "").replace(/[\s\p{P}\p{S}]+/gu, "");
+  const a = norm(opening);
+  const b = norm(prompt);
+  if (!a || !b || b.length < 12) return 0;
+  const size = Math.min(12, Math.max(8, Math.floor(b.length / 3)));
+  const step = Math.max(2, Math.floor(size / 2));
+  const grams = new Set();
+  for (let i = 0; i + size <= b.length; i += step) grams.add(b.slice(i, i + size));
+  if (!grams.size) return 0;
+  let hit = 0;
+  for (const gram of grams) if (a.includes(gram)) hit += 1;
+  const ratio = hit / grams.size;
+  const openingStart = b.slice(0, Math.min(28, b.length));
+  const startsWithPrompt = openingStart.length >= 12 && a.startsWith(openingStart);
+  return Math.max(ratio, startsWithPrompt ? 1 : 0);
 }
 
 export function normalizeStrictScenario(raw, { actor, prompt = "" } = {}) {

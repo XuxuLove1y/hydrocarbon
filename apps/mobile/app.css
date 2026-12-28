@@ -1983,3 +1983,12 @@ body.scene-shake-gunshot .game-view { animation: scene-gunshot-bg var(--scene-sh
     height: calc(var(--app-vh, 100dvh) - var(--topbar-h) - 24px - env(safe-area-inset-top, 0px));
   }
 }
+/* key input: 避免 iOS 密码自动填充条干扰；支持显示/粘贴；键盘弹出时可滚动到输入框 */
+.key-input-row { display: flex; align-items: center; gap: 6px; }
+.key-input-row input { flex: 1 1 auto; min-width: 0; }
+.key-masked { -webkit-text-security: disc; text-security: disc; }
+.key-btn { flex: 0 0 auto; height: 30px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line-strong); background: rgba(255, 253, 248, .62); color: var(--text); font: 600 10.5px/1 var(--ui); white-space: nowrap; }
+.key-btn:active { transform: scale(.98); }
+.setup-view .setup-scroll { padding-bottom: 18px; scroll-padding-bottom: 110px; }
+.setup-view .setup-scroll:focus-within { padding-bottom: 130px; }
+.action-error-tech { margin: 10px 0 0; padding: 9px 11px; border-radius: 10px; background: rgba(138, 63, 51, .07); border: 1px solid rgba(138, 63, 51, .2); color: #7c3a30; font: 500 10px/1.55 var(--ui); word-break: break-word; user-select: text; -webkit-user-select: text; }

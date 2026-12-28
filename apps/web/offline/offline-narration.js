@@ -3,7 +3,7 @@ import { buildNarrationPrompt, buildNarrationAuditPrompt, normalizeNarration, co
 import { sanitizeNarrationText, narrationStyleIssues, normalizeNarrationScene } from "/packages/framework/src/narration-style.js";
 import { detailCoverage } from "/packages/framework/src/narrator-details.js";
 import { defaultScenarioSchedule } from "/packages/framework/src/scenario-time.js";
-import { parseJsonText } from "./offline-util.js";
+import { parseJsonText, looksLikeNarrationProse } from "./offline-util.js";
 import { complete } from "./offline-ai.js";
 
 function narrateLore(bootstrap, promptProfile) {
@@ -56,6 +56,7 @@ export async function narrate(body = {}, bootstrap = null) {
   let scene = null;
   let generatedBy = "ai";
   let fallbackReason = "";
+  let errorMessage = "";
   let styleRetryUsed = false;
   let structureRetryUsed = false;
   let styleIssues = [];
@@ -66,7 +67,18 @@ export async function narrate(body = {}, bootstrap = null) {
     return result.text;
   };
   const extractNarration = (rawText) => {
-    const parsed = parseJsonText(rawText);
+    let parsed = null;
+    try {
+      parsed = parseJsonText(rawText);
+    } catch (parseError) {
+      // 真实模型（尤其长文/推理模型）偶尔不按 JSON 包装，直接返回一整段叙述正文。
+      // 这不是失败：只要正文足够长且不是 JSON/报错/拒答，就按纯文本叙述接收；不伪造 facts/items/scene。
+      const plain = looksLikeNarrationProse(rawText);
+      if (plain) {
+        return { text: normalizeNarration({ text: plain }), facts: [], items: null, scene: null, plainText: true };
+      }
+      throw parseError;
+    }
     const narrationText = normalizeNarration(parsed);
     const rawFacts = Array.isArray(parsed?.facts) ? parsed.facts : [];
     const rawItems = Array.isArray(parsed?.items) ? parsed.items : null;
@@ -83,7 +95,15 @@ export async function narrate(body = {}, bootstrap = null) {
     return { text: narrationText, facts: [...new Set(ids)].slice(0, 12).map((id) => allowedFacts.get(id)), items: parsedItems, scene: sceneValue };
   };
   try {
-    const rawText = await call({ system: prompt.system, user: prompt.user, maxTokens: 4600, temperature: 0.75 });
+    let rawText;
+    try {
+      rawText = await call({ system: prompt.system, user: prompt.user, maxTokens: 4600, temperature: 0.75 });
+    } catch (firstError) {
+      const firstMessage = String(firstError?.message || "");
+      // 鉴权/余额/超时/网络错误不重试；空正文/JSON 损坏给一次更严格的 JSON 重试。
+      if (/API (401|402|403|404)|无效|余额|未配置|权限|not found|请先|abort|timeout|timed out|超时|failed to fetch|network|load failed|econn|enotfound|context length|maximum context|too many tokens|token limit|上下文.*(长|超|不够)|超出.*上下文|max_tokens|max_completion_tokens/i.test(firstMessage)) throw firstError;
+      rawText = await call({ system: prompt.system + "\n\n【重试】上一次没有返回合法 JSON；这次只返回一个合法 JSON 对象（含 text 字段），不要 Markdown/解释或前后缀。", user: prompt.user, maxTokens: 4600, temperature: 0.65 });
+    }
     const first = extractNarration(rawText);
     text = first.text;
     facts = first.facts;
@@ -156,7 +176,8 @@ export async function narrate(body = {}, bootstrap = null) {
     }
   } catch (error) {
     generatedBy = "fallback";
-    fallbackReason = error?.message || "narration-generation-failed";
+    errorMessage = String(error?.message || error || "narration-generation-failed");
+    fallbackReason = errorMessage;
   }
   text = sanitizeNarrationText(text, { endingMode });
   if (scene?.description) scene = { ...scene, description: sanitizeNarrationText(scene.description, { endingMode }) };
@@ -173,7 +194,7 @@ export async function narrate(body = {}, bootstrap = null) {
     }
   }
   return {
-    ok: true, text, scene, facts, items, generatedBy, fallbackReason, endingMode,
+    ok: true, text, scene, facts, items, generatedBy, fallbackReason, error: errorMessage, endingMode,
     styleRetryUsed, structureRetryUsed, styleIssues,
     styleStats: { ...narrationStyleIssues(text, { endingMode }) },
     usage

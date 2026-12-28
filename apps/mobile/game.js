@@ -1,7 +1,7 @@
 // 烃 / 移动版 M3 — 游戏 HUD（独立横屏界面）
 // 复用：framework 状态机 / 行动裁决 / 离线引擎（judge·narrate·segment·terminal·saves）/ 视觉目录。
 // 新 UI：全屏场景 + 立绘 + 阅读器 + 行动卡 + 状态/背包/地图/图鉴/终端/存档，不复用桌面 DOM/CSS。
-import { esc, api, toast, confirmDialog, friendlyAiError } from "/ui.js";
+import { esc, api, toast, confirmDialog, friendlyAiError, openModal } from "/ui.js";
 import { startCoach, closeCoach } from "/coach.js";
 import { observeNarrative, observeScene, syncMoodToNarration, playSfx, getAudioPrefs, setAudioPrefs, getMusicState, listMusicTracks, setManualMusicTrack, audioTrackLabel } from "/audio.js";
 import { recordUsage, recordLastActionUsage, hudUsageView } from "/usage.js";
@@ -288,7 +288,7 @@ export async function mountGameScreen(container) {
     // 1) 通用 NPC：只认旁白里明确的性别名词 / 点名本说话人后的代词。
     if (speakerGenderHints.has(raw)) return normalizeSpeakerGender(speakerGenderHints.get(raw));
     // 2) 玩家角色：可用角色记录/图鉴里的性别（保留色给玩家自己）。
-    // 3) 具名 NPC：AI 导入/图鉴猜的 gender 不可信（实测把“示例角色”猜成“女”），一律不用于保留色；
+    // 3) 具名 NPC：AI 导入/图鉴猜的 gender 不可信（实测把“周衡”猜成“女”），一律不用于保留色；
     //    没有可靠女性证据就留在通用色板——男性 NPC 因此永远不会拿到粉/粉紫/淡紫。
     const codex = (Array.isArray(codexEntries) ? codexEntries : []).find((entry) => String(entry?.name || "").trim() === raw || (Array.isArray(entry?.aliases) && entry.aliases.includes(raw)) || String(entry?.id || "") === raw);
     if (codex?.isPlayer) {
@@ -867,6 +867,25 @@ export async function mountGameScreen(container) {
     ].join("|");
   }
 
+  function showActionError(message, { raw = "", retry = null } = {}) {
+    const tech = String(raw || "").trim();
+    const body = tech ? `<p class="action-error-tech">技术信息：${esc(tech.slice(0, 360))}</p>` : "";
+    openModal({
+      eyebrow: "ACTION / 未完成",
+      title: "这次行动没有完成",
+      desc: message,
+      body,
+      actions: `<button type="button" class="btn" data-action-error-close>知道了</button>${retry ? '<button type="button" class="btn primary" data-action-error-retry>再试一次</button>' : ""}`,
+      onMount(wrap, close) {
+        wrap.querySelector("[data-action-error-close]")?.addEventListener("click", close);
+        wrap.querySelector("[data-action-error-retry]")?.addEventListener("click", () => {
+          close();
+          window.setTimeout(() => { if (!destroyed) { try { retry(); } catch (_) {} } }, 80);
+        });
+      }
+    });
+  }
+
   async function sendAction() {
     if (state.busy) return;
     const input = (state.draftInput || "").trim();
@@ -1282,10 +1301,16 @@ export async function mountGameScreen(container) {
           })
         });
         try { trackUsage(narrated?.usage); } catch (_) {}
+        if (!narrated || narrated.generatedBy === "fallback" || narrated.ok === false) {
+          const reason = String(narrated?.error || narrated?.fallbackReason || "模型没有返回叙述正文").trim();
+          throw new Error("AI 没有写出这段剧情：" + reason);
+        }
+        if (!String(narrated?.text || "").trim()) throw new Error("AI 没有写出这段剧情：叙述正文为空");
       } catch (error) {
         clearStageTimeout();
         if (activeAbort?.signal?.aborted || error?.name === "AbortError" || activeAbortReason) throw error;
-        narrated = { text: "", scene: null, generatedBy: "fallback", facts: [] };
+        const message = String(error?.message || error || "").trim();
+        throw new Error(message.startsWith("AI 没有写出") ? message : "AI 没有写出这段剧情：" + message);
       } finally { clearStageTimeout(); }
       // 严格状态机：叙述审计（宽松/无限制跳过）
       let auditNote = "";
@@ -1316,12 +1341,13 @@ export async function mountGameScreen(container) {
         } catch (error) {
           clearStageTimeout();
           if (activeAbort?.signal?.aborted || error?.name === "AbortError" || activeAbortReason) throw error;
-          narrated.text = detailFallback;
+          // 审计失败不再吞掉已经生成好的叙述：保留正文，只清空待入账 facts 并提示“未完成核对”。
           narrated.facts = [];
-          auditNote = "叙述审计不可用，已降级为行动结果描述。";
+          auditNote = "叙述已生成；事实核对暂不可用，本次未拦截。";
         } finally { clearStageTimeout(); }
       }
       let text = String(narrated?.text || "").trim();
+      if (!text && !auditNote) throw new Error("AI 没有写出这段剧情：叙述正文为空");
       if (!text) text = detailFallback;
       // 批准的事实入账 + 消耗配送/通知（非 fallback 时）
       if (narrated?.generatedBy !== "fallback" && !auditNote) {
@@ -1432,24 +1458,28 @@ export async function mountGameScreen(container) {
       const reason = activeAbortReason;
       stopBusy();
       const aborted = error?.name === "AbortError" || reason === "cancel" || reason === "timeout";
+      const rawError = String(error?.message || error || "").trim();
       if (aborted) {
         restoreSegmentState(segmentBefore);
         if (reason === "cancel") {
           toast("已取消本次行动，状态已恢复", "ok");
-        } else {
-          const message = "AI 响应超时：等太久没等到回复，本次行动已取消，时间与状态没有变化。请检查网络或模型设置后再试。";
-          state.error = message;
-          toast(message, "error");
+          render();
+          state.error = "";
+          return;
         }
+        const message = "AI 响应超时：等太久没等到回复，本次行动已取消，时间与状态没有变化。请检查网络或模型设置后再试。";
+        state.error = message;
         render();
         state.error = "";
+        showActionError(message, { raw: rawError, retry: () => runAction({ presetName, input }) });
         return;
       }
       try { restoreSegmentState(segmentBefore); } catch (_) {}
-      state.error = "行动没有完成：" + friendlyAiError(error, "AI 暂时没有返回结果");
-      toast(state.error, "error");
+      const message = "行动没有完成：" + friendlyAiError(error, "AI 暂时没有返回结果") + " 状态已恢复到行动前，没有扣时间或改写存档。";
+      state.error = message;
       render();
       state.error = "";
+      showActionError(message, { raw: rawError, retry: () => runAction({ presetName, input }) });
     }
   }
 
