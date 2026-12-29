@@ -275,3 +275,11 @@ html.mt-mobile .supplier-chat::-webkit-scrollbar-thumb { background: rgba(120, 1
   html.mt-mobile .home-card { min-height: 78px; }
   html.mt-mobile .supplier-chat { max-height: 32vh; }
 }
+
+/* 终端接入：遮罩淡入 + 外壳轻推入（与 app.css 功能过渡层同一节拍） */
+.mt-overlay.is-open { animation: motion-scrim .2s ease both; }
+.mt-overlay.is-open .mt-shell { animation: motion-terminal .32s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes motion-terminal { from { opacity: 0; transform: translateY(10px) scale(.995); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .mt-overlay.is-open, .mt-overlay.is-open .mt-shell { animation: none !important; }
+}

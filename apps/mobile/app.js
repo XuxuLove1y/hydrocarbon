@@ -1,5 +1,6 @@
 // 烃 / 移动版（独立横屏 PWA）— M1：标题 / 设置 / 前置处理（导入 + 书架）/ 开局 / 游戏占位。
 import { resolveViewport } from "/viewport-logic.js";
+import { playRouteFx, routeMotionDirection } from "/motion.js";
 // 设计逻辑对齐桌面端：空白启动 → 模型配置 → 导入世界书/人物卡 → 转换自洽 → 选书架 → 生成开局 → 进入游戏。
 // 复用 /apps/web/offline/* 引擎与 /packages/* 规则；不复用桌面 DOM/CSS。
 import { TITLE_MASCOT_HTML } from "/vendor/title-mascot-markup.js";
@@ -1306,6 +1307,7 @@ async function render() {
   resetDocumentScroll();
   syncShellViewport();
   const route = routeName();
+  const prevRoute = document.body.dataset.route || "";
   document.body.dataset.route = route || "title";
   try { playForRoute(route || "title"); } catch (_) {}
   if (!location.hash) history.replaceState(null, "", "#/");
@@ -1324,6 +1326,21 @@ async function render() {
   if (seq === renderSeq) {
     resetDocumentScroll();
     syncShellViewport();
+    // 功能过渡：路由变化/首次挂载时播放协议条，并让内容区做方向性进入（只做 transform/opacity）。
+    try {
+      const nextRoute = route || "title";
+      const direction = routeMotionDirection(prevRoute, nextRoute);
+      document.body.dataset.motionDir = direction;
+      const routeChanged = Boolean(prevRoute && prevRoute !== nextRoute);
+      if (routeChanged || !prevRoute) {
+        playRouteFx({ from: prevRoute || "title", to: nextRoute });
+        const entering = document.querySelector(".game-view, .view");
+        if (entering) {
+          entering.classList.add("is-route-enter");
+          window.setTimeout(() => { try { entering.classList.remove("is-route-enter"); } catch (_) {} }, 620);
+        }
+      }
+    } catch (_) {}
     // 路由切换/首次挂载后 iOS 仍可能异步改写 scroll 或视口，补几次校正。
     for (const delay of [80, 320, 900]) {
       window.setTimeout(() => {

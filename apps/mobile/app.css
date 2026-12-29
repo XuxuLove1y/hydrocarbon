@@ -1997,3 +1997,86 @@ body.scene-shake-gunshot .game-view { animation: scene-gunshot-bg var(--scene-sh
 /* 第三轮真机反馈：阅读器 + 立绘整体往下挪一点（只移动阅读带与舞台人物，不动顶栏/功能栏外的弹层） */
 .game-view { --stage-drop: 8px; }
 .hud-cast, .hud-bottom, .hud-game-rail { transform: translateY(var(--stage-drop, 0px)); }
+
+/* ============================================================
+   功能过渡层（方向、扫描、分层、节拍；不复制任何外部作品视觉资产）
+   - 只做 transform/opacity；不复制任何外部视觉资产/LOGO/配色。
+   - 路由协议条：细线扫描 + 编号标签 + 方向性内容进入。
+   - 面板/弹窗：遮罩淡入 + 卡片上浮 + 子项错峰。
+   - 按下反馈/阅读器节拍/终端接入。
+   ============================================================ */
+.route-fx { position: fixed; inset: 0; z-index: 1250; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .18s ease; }
+.route-fx.is-on { opacity: 1; }
+.route-fx__line { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, rgba(47, 109, 117, 0), #7bd6cf 28%, #f2d7a6 72%, rgba(242, 215, 166, 0)); transform-origin: left center; transform: scaleX(0); }
+.route-fx[data-dir="back"] .route-fx__line { transform-origin: right center; }
+.route-fx.is-on .route-fx__line { animation: route-line .58s cubic-bezier(.2, .8, .2, 1) both; }
+.route-fx__band { position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(90deg, transparent, rgba(247, 245, 238, .07) 30%, rgba(123, 214, 207, .08) 55%, transparent); transform: translateX(-130%) skewX(-12deg); }
+.route-fx.is-on .route-fx__band { animation: route-band .64s cubic-bezier(.3, .1, .2, 1) both; }
+.route-fx[data-dir="back"] .route-fx__band { animation-name: route-band-back; }
+.route-fx__tag { --route-shift: -14px; position: absolute; top: calc(env(safe-area-inset-top, 0px) + 52px); left: calc(env(safe-area-inset-left, 0px) + 18px); display: flex; align-items: center; gap: 7px; padding: 7px 13px 7px 10px; color: #f5f0e6; background: rgba(11, 17, 18, .9); border-left: 2px solid #7bd6cf; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); box-shadow: 0 10px 26px rgba(0, 0, 0, .25); transform: translateX(var(--route-shift)); opacity: 0; }
+.route-fx__tag[data-dir="back"] { --route-shift: 14px; }
+.route-fx.is-on .route-fx__tag { animation: route-tag-in .44s cubic-bezier(.2, .8, .2, 1) both; }
+.route-fx__idx { font: 700 10px/1 var(--mono); color: #7bd6cf; letter-spacing: .04em; }
+.route-fx__slash { opacity: .35; font: 600 10px/1 var(--mono); }
+.route-fx__code { font: 700 9px/1 var(--mono); letter-spacing: .12em; color: #d9d3c6; }
+.route-fx__label { padding-left: 8px; border-left: 1px solid rgba(245, 240, 230, .2); font: 600 11px/1 var(--ui); letter-spacing: .04em; }
+body[data-route="game"] .route-fx__tag { top: calc(env(safe-area-inset-top, 0px) + 14px); }
+/* 协议条播放时让缓存/更新条暂时让位，避免与标签重叠；结束后恢复。 */
+body.is-route-fx .cache-card, body.is-route-fx .update-banner { opacity: 0; transform: translateY(-4px); pointer-events: none; }
+.cache-card, .update-banner { transition: opacity .16s ease, transform .16s ease; }
+
+@keyframes route-line { 0% { transform: scaleX(0); opacity: .9; } 55% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes route-band { 0% { transform: translateX(-130%) skewX(-12deg); opacity: 0; } 25% { opacity: .9; } 100% { transform: translateX(360%) skewX(-12deg); opacity: 0; } }
+@keyframes route-band-back { 0% { transform: translateX(360%) skewX(-12deg); opacity: 0; } 25% { opacity: .9; } 100% { transform: translateX(-130%) skewX(-12deg); opacity: 0; } }
+@keyframes route-tag-in { 0% { opacity: 0; transform: translateX(var(--route-shift)); } 55% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(0); } }
+
+.view.is-route-enter { animation: route-view-in .34s cubic-bezier(.2, .8, .2, 1) both; }
+body[data-motion-dir="back"] .view.is-route-enter { animation-name: route-view-back; }
+.game-view.is-route-enter { animation: route-game-in .44s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes route-view-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes route-view-back { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes route-game-in { from { opacity: 0; transform: scale(1.008) translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* 弹窗 / 面板 / 行动预览：遮罩 + 卡片上浮 + 子项错峰 */
+.modal { animation: motion-scrim .2s ease both; }
+.modal-card { animation: motion-card .3s cubic-bezier(.2, .8, .2, 1) both; }
+.modal-card > * { animation: motion-item .3s cubic-bezier(.2, .8, .2, 1) both; }
+.modal-card > *:nth-child(1) { animation-delay: 30ms; }
+.modal-card > *:nth-child(2) { animation-delay: 60ms; }
+.modal-card > *:nth-child(3) { animation-delay: 90ms; }
+.modal-card > *:nth-child(4) { animation-delay: 120ms; }
+.modal-card > *:nth-child(5) { animation-delay: 150ms; }
+.hud-sheet-wrap { animation: motion-scrim .2s ease both; }
+.hud-sheet { animation: motion-sheet .32s cubic-bezier(.2, .8, .2, 1) both; }
+.hud-sheet-head { animation: motion-item .3s cubic-bezier(.2, .8, .2, 1) both; animation-delay: 50ms; }
+.hud-sheet-body .menu-item, .hud-sheet-body .save-row, .hud-sheet-body .codex-person, .hud-sheet-body .history-row { animation: motion-item .28s cubic-bezier(.2, .8, .2, 1) both; }
+.hud-sheet-body .menu-item:nth-child(1), .hud-sheet-body .save-row:nth-child(1), .hud-sheet-body .codex-person:nth-child(1), .hud-sheet-body .history-row:nth-child(1) { animation-delay: 60ms; }
+.hud-sheet-body .menu-item:nth-child(2), .hud-sheet-body .save-row:nth-child(2), .hud-sheet-body .codex-person:nth-child(2), .hud-sheet-body .history-row:nth-child(2) { animation-delay: 85ms; }
+.hud-sheet-body .menu-item:nth-child(3), .hud-sheet-body .save-row:nth-child(3), .hud-sheet-body .codex-person:nth-child(3), .hud-sheet-body .history-row:nth-child(3) { animation-delay: 110ms; }
+.hud-sheet-body .menu-item:nth-child(4), .hud-sheet-body .save-row:nth-child(4), .hud-sheet-body .codex-person:nth-child(4), .hud-sheet-body .history-row:nth-child(4) { animation-delay: 135ms; }
+.hud-sheet-body .menu-item:nth-child(5), .hud-sheet-body .save-row:nth-child(5), .hud-sheet-body .codex-person:nth-child(5), .hud-sheet-body .history-row:nth-child(5) { animation-delay: 160ms; }
+.hud-sheet-body .menu-item:nth-child(6), .hud-sheet-body .save-row:nth-child(6), .hud-sheet-body .codex-person:nth-child(6), .hud-sheet-body .history-row:nth-child(6) { animation-delay: 185ms; }
+.hud-sheet-body .menu-item:nth-child(n+7), .hud-sheet-body .save-row:nth-child(n+7), .hud-sheet-body .codex-person:nth-child(n+7), .hud-sheet-body .history-row:nth-child(n+7) { animation-delay: 210ms; }
+.action-preview { animation: motion-scrim .18s ease both; }
+.action-preview-card { animation: motion-card .28s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* 阅读器节拍：每一拍进入时轻轻上浮；对话/旁白本身仍靠打字机与舞台承接 */
+.hud-beat-inner { animation: motion-beat .26s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* 功能按钮按下反馈（不改变布局尺寸，只做 1px 下压与轻微缩放） */
+:is(.btn, .menu-item, .hud-dock-btn, .hud-terminal, .hud-deck, .hud-send, .hud-sheet-close, .action-preset, .link-btn, .mt-close, .apv-actions button, .hud-sheet-foot .btn) { transition: transform .14s cubic-bezier(.2, .8, .2, 1), background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, opacity .18s ease; }
+:is(.btn, .menu-item, .hud-dock-btn, .hud-terminal, .hud-deck, .hud-send, .hud-sheet-close, .action-preset, .link-btn, .mt-close, .apv-actions button, .hud-sheet-foot .btn):active { transform: translateY(1px) scale(.982); }
+.setup-step { transition: transform .14s cubic-bezier(.2, .8, .2, 1), background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease; }
+.setup-step:active { transform: scale(.97); }
+
+@keyframes motion-scrim { from { opacity: 0; } to { opacity: 1; } }
+@keyframes motion-card { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes motion-sheet { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes motion-item { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes motion-beat { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fx { display: none !important; }
+  .view.is-route-enter, .game-view.is-route-enter, .modal, .modal-card, .modal-card > *, .hud-sheet-wrap, .hud-sheet, .hud-sheet-head, .hud-sheet-body .menu-item, .hud-sheet-body .save-row, .hud-sheet-body .codex-person, .hud-sheet-body .history-row, .action-preview, .action-preview-card, .hud-beat-inner { animation: none !important; }
+  :is(.btn, .menu-item, .hud-dock-btn, .hud-terminal, .hud-deck, .hud-send, .hud-sheet-close, .action-preset, .link-btn, .mt-close, .apv-actions button, .hud-sheet-foot .btn, .setup-step):active { transform: none !important; }
+}
