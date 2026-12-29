@@ -1,4 +1,5 @@
 // 烃 / 移动版（独立横屏 PWA）— M1：标题 / 设置 / 前置处理（导入 + 书架）/ 开局 / 游戏占位。
+import { resolveViewport } from "/viewport-logic.js";
 // 设计逻辑对齐桌面端：空白启动 → 模型配置 → 导入世界书/人物卡 → 转换自洽 → 选书架 → 生成开局 → 进入游戏。
 // 复用 /apps/web/offline/* 引擎与 /packages/* 规则；不复用桌面 DOM/CSS。
 import { TITLE_MASCOT_HTML } from "/vendor/title-mascot-markup.js";
@@ -1190,32 +1191,33 @@ function iosLandscapeScreenHeight() {
   } catch (_) { return 0; }
 }
 
-function shellVisibleHeight() {
+function shellViewportState() {
   try {
     const vv = window.visualViewport;
     const innerHeight = Math.round(window.innerHeight || document.documentElement.clientHeight || 0);
     const vvHeight = Math.round((vv && vv.height) || 0);
-    let height = vvHeight || innerHeight;
-    // 非输入状态：iOS 回到前台/收起键盘后可能短暂报旧的较小 visualViewport 高度 → 用 innerHeight 兜底。
-    if (!shellEditableFocused() && innerHeight && height && height < innerHeight - 24) height = innerHeight;
-    if (innerHeight && height > innerHeight) height = innerHeight;
+    const focused = shellEditableFocused();
     const screenH = iosLandscapeScreenHeight();
-    if (!shellEditableFocused() && screenH > height) height = screenH;
-    return Math.max(120, height || 0);
-  } catch (_) { return 0; }
+    const state = resolveViewport({ focused, vvHeight, innerHeight, screenHeight: screenH, iphoneLandscape: screenH > 0 });
+    return { ...state, offsetTop: Math.max(0, Math.round((vv && vv.offsetTop) || 0)) };
+  } catch (_) { return { height: 0, keyboardOpen: false, offsetTop: 0 }; }
+}
+
+function shellVisibleHeight() {
+  return shellViewportState().height;
 }
 
 function syncShellViewport() {
   try {
-    const height = shellVisibleHeight();
+    const state = shellViewportState();
+    const height = state.height;
     if (height > 0) document.documentElement.style.setProperty("--app-vh", height + "px");
-    // iOS 软键盘弹出/页面被系统平移时，fixed 壳层必须跟随 visualViewport.offsetTop，否则输入框会被顶到键盘下方。
-    const vv = window.visualViewport;
-    const focused = shellEditableFocused();
-    const kbTop = focused ? Math.max(0, Math.round((vv && vv.offsetTop) || 0)) : 0;
+    // 只有软键盘真的打开时才跟随 visualViewport.offsetTop；工具栏/重新进入后的 374px 陈旧高度不算键盘，回退整屏并归零。
+    const kbTop = state.keyboardOpen ? state.offsetTop : 0;
     document.documentElement.style.setProperty("--kb-top", kbTop + "px");
-    if (!focused) {
+    if (!state.keyboardOpen) {
       resetDocumentScroll();
+      const vv = window.visualViewport;
       if (vv && (vv.offsetTop || 0) > 0) { try { window.scrollTo(0, 0); } catch (_) {} }
     }
   } catch (_) {}
@@ -1350,6 +1352,17 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 document.addEventListener("focusin", onShellFocusIn);
 document.addEventListener("focusout", onShellFocusOut);
 startShellViewportWatchdog();
-window.addEventListener("focus", () => { try { window.__mobileCheckForUpdate?.(); } catch (_) {} });
+window.addEventListener("focus", () => {
+    try { window.__mobileCheckForUpdate?.(); } catch (_) {}
+    // 重新进入/切回前台：清掉可能残留的焦点与滚动；若 focus 仍被保留，视口判定也会按“非键盘”回退整屏。
+    if (document.body.dataset.route === "game") return;
+    resetDocumentScroll();
+    syncShellViewport();
+    for (const delay of [120, 360, 900]) window.setTimeout(() => {
+      if (document.body.dataset.route === "game") return;
+      if (!shellEditableFocused()) resetDocumentScroll();
+      syncShellViewport();
+    }, delay);
+  });
 syncShellViewport();
 render();

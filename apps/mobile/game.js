@@ -29,6 +29,7 @@ import { resolveCharacterProfile } from "/apps/web/features/avatar-directory.js"
 import { stageFallbackPortrait, loadStageFallbackVariants } from "/apps/web/features/stage-fallback.js";
 import { resolveSceneTemperature, formatTemperature } from "/apps/web/features/scene-temperature.js";
 import { normalizeReaderText, parseReaderLines, localBeats, normalizeBeats, speechQuoteText, beatsForTurn } from "/reader-beats.js";
+import { resolveViewport } from "/viewport-logic.js";
 import { resolveStageCast, planCastTransition } from "/stage-cast.js";
 import { applyPortraitBody } from "/portrait-fit.js";
 import { resolveBeatPerformance } from "/stage-performance.js";
@@ -4060,31 +4061,36 @@ export async function mountGameScreen(container) {
   // 键盘 / Safari 工具栏 / 旋转 / 切出重进适配：
   // 用 visualViewport.height 驱动游戏根高度（--game-vh），阅读带固定在可视区底部；
   // 回到前台时 iOS 可能仍报旧的（键盘/工具栏）视口高度，非输入状态用 innerHeight 兜底，避免整屏上移。
-  function syncGameViewport() {
+  function gameViewportState() {
     try {
       const vv = window.visualViewport;
       const innerHeight = Math.max(120, Math.round(window.innerHeight || document.documentElement.clientHeight || 0));
       const vvHeight = Math.max(0, Math.round((vv && vv.height) || 0));
       const focused = isEditableFocused();
-      let visibleHeight = vvHeight || innerHeight || 0;
-      if (!focused) {
-        if (innerHeight && visibleHeight < innerHeight - 24) visibleHeight = innerHeight;
-        if (vvHeight > visibleHeight) visibleHeight = vvHeight;
-        // iPhone 横屏 Safari 动态工具栏：未输入时按屏幕高度补齐（与标题页 --app-vh 一致）。
-        try {
-          const ua = navigator.userAgent || "";
-          const iphone = /iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
-          const land = window.matchMedia?.("(orientation: landscape)")?.matches === true || window.innerWidth > window.innerHeight;
-          const screenH = Math.round((window.screen && window.screen.height) || 0);
-          if (iphone && land && screenH > visibleHeight && screenH <= 700) visibleHeight = screenH;
-        } catch (_) {}
-        if (window.scrollY || window.scrollX || (vv && (vv.offsetTop || 0) > 0)) { try { window.scrollTo(0, 0); } catch (_) {} }
-      }
-      visibleHeight = Math.max(120, visibleHeight);
+      let iphone = false, land = false, screenH = 0;
+      try {
+        const ua = navigator.userAgent || "";
+        iphone = /iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+        land = window.matchMedia?.("(orientation: landscape)")?.matches === true || window.innerWidth > window.innerHeight;
+        screenH = Math.round((window.screen && window.screen.height) || 0);
+      } catch (_) {}
+      const iphoneLandscape = iphone && land && screenH > 0 && screenH <= 700;
+      const state = resolveViewport({ focused, vvHeight, innerHeight, screenHeight: screenH, iphoneLandscape });
+      return { ...state, offsetTop: Math.max(0, Math.round((vv && vv.offsetTop) || 0)) };
+    } catch (_) { return { height: 0, keyboardOpen: false, offsetTop: 0 }; }
+  }
+
+  function syncGameViewport() {
+    try {
+      const state = gameViewportState();
+      const visibleHeight = Math.max(120, state.height || 0);
       document.documentElement.style.setProperty("--game-vh", visibleHeight + "px");
-      // iOS 键盘弹起时 visual viewport 可能被平移（offsetTop>0）；把固定根节点跟着下移，输入框才不会被顶到键盘下方。
-      const kbTop = focused ? Math.max(0, Math.round((vv && vv.offsetTop) || 0)) : 0;
+      // 只有软键盘真的打开时才把固定根节点跟随 offsetTop；工具栏/重新进入后的 374px 陈旧高度不算键盘。
+      const kbTop = state.keyboardOpen ? state.offsetTop : 0;
       document.documentElement.style.setProperty("--kb-top", kbTop + "px");
+      if (!state.keyboardOpen) {
+        if (window.scrollY || window.scrollX || (window.visualViewport && (window.visualViewport.offsetTop || 0) > 0)) { try { window.scrollTo(0, 0); } catch (_) {} }
+      }
       if (kbOffset !== 0) kbOffset = 0;
       const node = container.querySelector(".game-view");
       if (node) node.style.setProperty("--kb-offset", "0px");
