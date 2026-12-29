@@ -123,7 +123,7 @@ export async function narrate(body = {}, bootstrap = null) {
           endingMode,
           issues: firstStyle.issues,
           instruction: sceneMode
-            ? "只重写叙述文本，不要解释问题。保持行动结果和既有事实；按场景流笔法写：通常 9–15 个逻辑段、约 900–1500 个中文字符（不少于 7 段/700 字），自然、具体、克制；不要写成行动报告/清单，不要逐项复述 RESULT/OUTCOMES，不要用“首先/其次/最后/行动成功/行动失败/判定/结算/耗时”当骨架；不强制心理段与钩子；删除套话、终局宣告和总结式收尾；把结果写进现场变化（物件、动作、对白、身体反应、时间流动）。"
+            ? "只重写叙述文本，不要解释问题。保持行动结果和既有事实；按场景流笔法写：通常 9–15 个逻辑段、约 900–1500 个中文字符（不少于 7 段/700 字），第三人称（首次出现用玩家角色名，叙述层不用“你/我”指代玩家），自然、具体、克制；不要写成行动报告/清单，不要逐项复述 RESULT/OUTCOMES，不要用“首先/其次/最后/行动成功/行动失败/判定/结算/耗时”当骨架；不强制心理段与钩子；删除套话、终局宣告和总结式收尾；把结果写进现场变化（物件、动作、对白、身体反应、时间流动）。"
             : "只重写叙述文本，不要解释问题。保持行动结果和既有事实，删除同义反复、终局宣告、总结式收尾和生硬腔；按风格契约输出至少 15 个逻辑段、约 1200-2600 个中文字符的自然中文，至少 1 段（）心理描写（每段只写 1 句、不超过 40 字，只补充当下感受或含蓄暗示，不写明确计划、决定或指向未来/未出场人物的结论），文末留下具体钩子（他人反应/未完成动作/心理/临近日程）；短行动也要展开完整过程、环境、反应与钩子。"
         }) + "</STYLE_RETRY>";
         const retry = extractNarration(await call({ system: prompt.system, user: retryUser, maxTokens: 4600, temperature: 0.55 }));
@@ -137,7 +137,7 @@ export async function narrate(body = {}, bootstrap = null) {
       styleIssues = narrationStyleIssues(text, { endingMode, narrativeProfile }).issues;
     }
     const firstStructure = narrationStyleIssues(text, { endingMode, narrativeProfile });
-    const structureRetryIssues = sceneMode ? ["too-few-paragraphs", "too-short", "report-tone", "cliche-pile", "mechanical-transitions"] : ["too-few-paragraphs", "missing-thought", "missing-hook", "too-short"];
+    const structureRetryIssues = sceneMode ? ["too-few-paragraphs", "too-short", "report-tone", "cliche-pile", "mechanical-transitions", "second-person", "first-person"] : ["too-few-paragraphs", "missing-thought", "missing-hook", "too-short"];
     if (firstStructure.severe && firstStructure.issues.some((item) => structureRetryIssues.includes(item))) {
       structureRetryUsed = true;
       try {
@@ -146,7 +146,7 @@ export async function narrate(body = {}, bootstrap = null) {
           paragraphs: firstStructure.paragraphs,
           chars: firstStructure.chars,
           instruction: sceneMode
-            ? "只重写叙述文本。不要写成报告或清单；通常 9–15 个逻辑段、约 900–1500 个中文字符（不少于 7 段/700 字）；按场景流笔法：具体细节有取舍、对白像活人说话、结果藏在现场变化里、结尾落在一个具体动作/物件/对白/安静画面上；不要复述 RESULT/OUTCOMES 字段，不要用“首先/其次/最后/行动成功/失败/判定/结算/耗时”当骨架；不强制心理段与钩子；保持行动结果、事实与已有画面细节。"
+            ? "只重写叙述文本。不要写成报告或清单；通常 9–15 个逻辑段、约 900–1500 个中文字符（不少于 7 段/700 字）；按场景流笔法：第三人称（首次出现用玩家角色名，叙述层不用“你/我”指代玩家）、具体细节有取舍、对白像活人说话、结果藏在现场变化里、结尾落在一个具体动作/物件/对白/安静画面上；不要复述 RESULT/OUTCOMES 字段，不要用“首先/其次/最后/行动成功/失败/判定/结算/耗时”当骨架；不强制心理段与钩子；保持行动结果、事实与已有画面细节。"
             : "只重写叙述文本。必须至少 15 个逻辑段（每段单独成行、空行分隔）、约 1200-2600 个中文字符、至少 1 段用（）包裹的角色心理描写（每段只写 1 句、不超过 40 字，只作当前补充与含蓄暗示，不写明确计划、决定或未来指向），文末必须有具体钩子；保持行动结果、事实与已有画面细节，不要只加空段凑数。"
         }) + "</STRUCTURE_RETRY>";
         const retry = extractNarration(await call({ system: prompt.system, user: retryUser, maxTokens: 4600, temperature: 0.62 }));

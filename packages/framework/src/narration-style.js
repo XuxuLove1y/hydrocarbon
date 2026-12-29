@@ -16,6 +16,7 @@ export function narrationStyleContract({ endingMode = "none", narrativeProfile =
       "【叙述风格与收束契约 · 场景流】",
       endingInstruction,
       "篇幅：按场景呼吸，通常 9–15 个逻辑段、约 900–1500 个中文字符；简单行动也不要压成 500 字短讯（不少于 7 段/700 字）；复杂场景最多到 20 段/2600 字左右。不要为凑段数把一句话拆成碎段，也不要同义反复。",
+      "视角：第三人称限知（贴身第三人称）。玩家角色首次出现用角色名（ACTOR.name），之后用名字或她/他；叙述层不要用“你”或“我”指代玩家（别人对白里对玩家说“你”不受此限）。只写玩家能观察到、听到、想到的。",
       "心理：可以写 0–2 段（）心理，每段 1 句、不超过 40 字；写当下感受、犹豫、身体反应或未成形的念头，不写计划、决定、下一步；不是每页必写。",
       "收束：最后落在一个动作、一件东西、一句还没说完的话或一个安静的画面；不强制“钩子”，不要公式化地写“就在这时/接下来/然而”；不要替玩家决定下一步。",
       "语言：日常、干净、克制；具体细节优先于形容词。删掉“仿佛在诉说/空气中弥漫着/嘴角勾起/眼神复杂/一丝不易察觉/这一刻/命运的齿轮/五味杂陈/不由得/不由/缓缓地/轻轻地/深深地/仿佛整个世界”等套话。",
@@ -75,6 +76,10 @@ export function narrationStyleIssues(text, { endingMode = "none", narrativeProfi
   const lastParagraph = paragraphs[paragraphs.length - 1] || "";
   const hasHook = /[（(]|[？?]|还没|尚未|正要|刚想|似乎|忽然|突然|盯着|看着|看向|望向|伸手|开口|停顿|犹豫|沉默|皱眉|回头|转身|站起|递|拿|反应|等着|等待|临近|快到|马上|日程|集合|外勤|打卡|会议/.test(lastParagraph);
   const chars = [...raw].length;
+  // 第三人称检查：剥掉对白后，叙述/心理里不应出现“你/我”指代玩家。
+  const narrationOnly = raw.replace(/[「『“"][^」』”"]*[」』”"]/gu, "");
+  const secondPersonCount = (narrationOnly.match(/你/g) || []).length;
+  const firstPersonCount = (narrationOnly.match(/我/g) || []).length;
   const reportTone = REPORT_TONE_RE.test(raw);
   const clicheMatches = raw.match(CLICHE_RE) || [];
   const clicheCount = clicheMatches.length;
@@ -86,6 +91,8 @@ export function narrationStyleIssues(text, { endingMode = "none", narrativeProfi
     if (chars < 650) issues.push("too-short");
     if (chars > 4200) issues.push("too-long");
     if (reportTone) issues.push("report-tone");
+    if (secondPersonCount > 0) issues.push("second-person");
+    if (firstPersonCount > 0) issues.push("first-person");
     if (clicheCount >= 3) issues.push("cliche-pile");
     if (mechanicalStarters >= 2) issues.push("mechanical-transitions");
     if (paragraphs.length && !hasHook) issues.push("no-hook"); // 仅记录，不强制
@@ -106,9 +113,9 @@ export function narrationStyleIssues(text, { endingMode = "none", narrativeProfi
   const finalityCount = (raw.match(FINALITY_TERMS) || []).length;
   if (finalityCount >= 12 && finalityCount / Math.max(1, chars) > 0.012) issues.push("finality-word-pile");
   const severe = sceneMode
-    ? issues.some((item) => ["finale-marker", "repeated-finale-marker", "repeated-sentences", "finality-word-pile", "report-tone", "cliche-pile", "mechanical-transitions", "too-short", "too-few-paragraphs", "thought-purposeful"].includes(item)) || chars > 5000 || paragraphs.length > 32
+    ? issues.some((item) => ["finale-marker", "repeated-finale-marker", "repeated-sentences", "finality-word-pile", "report-tone", "cliche-pile", "mechanical-transitions", "second-person", "first-person", "too-short", "too-few-paragraphs", "thought-purposeful"].includes(item)) || chars > 5000 || paragraphs.length > 32
     : issues.some((item) => ["finale-marker", "repeated-finale-marker", "repeated-sentences", "finality-word-pile", "too-short", "too-few-paragraphs", "missing-thought", "missing-hook", "thought-purposeful"].includes(item)) || chars > 5000 || paragraphs.length > 45;
-  return { issues, severe, chars, paragraphs: paragraphs.length, hasThought, hasHook, purposefulThought, maxRepeat, finalityCount, metaMarkers, reportTone, clicheCount, mechanicalStarters, profile: sceneMode ? "scene" : "standard" };
+  return { issues, severe, chars, paragraphs: paragraphs.length, hasThought, hasHook, purposefulThought, maxRepeat, finalityCount, metaMarkers, reportTone, clicheCount, mechanicalStarters, secondPersonCount, firstPersonCount, profile: sceneMode ? "scene" : "standard" };
 }
 
 
