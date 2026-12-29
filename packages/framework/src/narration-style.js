@@ -1,14 +1,28 @@
+import { REPORT_TONE_RE, CLICHE_RE, MECHANICAL_STARTERS_RE } from "./narrative-craft.js";
+
 const FINALE_MARKERS = /(?:全剧终|剧终|未完待续|下一章|本章结束|本章完|本节完|本段完|本回完|记录结束|记录终止|记录封闭|状态保持|等待指令)/gu;
 const FINALITY_TERMS = /(?:永恒|万古|万物|天地|苍茫|虚无|寂灭|归于|尽头|宿命|终将|注定|终了|终局|全剧终|终[。！!…])/gu;
 // 心理段写成“明确目的/计划/选项”的检测（如“得先…还是干脆…”）；触发重写，避免心理描写变成任务指令。
 const PURPOSEFUL_THOUGHT = /(?:得先|必须先|先[^。！？\n]{0,18}(?:再|然后)|还是(?:干脆|先|直接)|下一步|目标(?:是|就是)|打算|决定(?:先|去|要)|应该(?:先|去)|最好(?:先|去)|必须(?:先|去|要))/u;
 
-export function narrationStyleContract({ endingMode = "none" } = {}) {
+export function narrationStyleContract({ endingMode = "none", narrativeProfile = "standard" } = {}) {
   const endingInstruction = endingMode === "story"
     ? "本次由引擎标记为故事结局，可以用一次简短收束，并在最后最多出现一次“全剧终”；仍不得反复宣告终局或堆叠同义结局。"
     : endingMode === "chapter"
       ? "本次是章节收束，不是全书结局；不要使用“全剧终”，收束落在具体事件、角色状态或未完成的细节上。"
       : "本次只写一次行动结果，不是章节结局或故事结局。引擎没有给出结局模式时，禁止在正文或旁白中宣告全剧终、剧终、完结、未完待续、下一章、记录结束、记录终止、记录封闭、状态保持、等待指令或总结全篇。";
+  if (narrativeProfile === "scene") {
+    return [
+      "【叙述风格与收束契约 · 场景流】",
+      endingInstruction,
+      "篇幅：按场景呼吸，通常 8–14 个逻辑段、约 700–1600 个中文字符；简单行动也不要压成 400 字短讯（不少于 6 段/550 字）；复杂场景最多到 20 段/2400 字左右。不要为凑段数把一句话拆成碎段，也不要同义反复。",
+      "心理：可以写 0–2 段（）心理，每段 1 句、不超过 40 字；写当下感受、犹豫、身体反应或未成形的念头，不写计划、决定、下一步；不是每页必写。",
+      "收束：最后落在一个动作、一件东西、一句还没说完的话或一个安静的画面；不强制“钩子”，不要公式化地写“就在这时/接下来/然而”；不要替玩家决定下一步。",
+      "语言：日常、干净、克制；具体细节优先于形容词。删掉“仿佛在诉说/空气中弥漫着/嘴角勾起/眼神复杂/一丝不易察觉/这一刻/命运的齿轮/五味杂陈/不由得/不由/缓缓地/轻轻地/深深地/仿佛整个世界”等套话。",
+      "禁止“填表”：不要把 RESULT/OUTCOMES 的字段逐条复述，不要用“首先/其次/最后/行动成功/行动失败/判定/结算/耗时/结果如下”当骨架，不要把每一条要求逐项打勾；让结果变成现场的变化。",
+      "每段不必都“推进新信息”：可以停顿、可以留白、可以只写一个动作；但整页必须让人感到时间在走、关系在变或事情在发生。"
+    ].join("\n");
+  }
   return [
     "【叙述风格与收束契约】",
     endingInstruction,
@@ -23,6 +37,7 @@ export function narrationStyleContract({ endingMode = "none" } = {}) {
     "不要连续重复同一意象、句式或结尾；不要用系统、规则、状态、记录、时间轴、等待指令等元叙述。"
   ].join("\n");
 }
+
 
 export function sanitizeNarrationText(text, { endingMode = "none" } = {}) {
   let result = String(text || "").trim();
@@ -45,25 +60,42 @@ export function sanitizeNarrationText(text, { endingMode = "none" } = {}) {
   return paragraphs.join("\n\n").trim();
 }
 
-export function narrationStyleIssues(text, { endingMode = "none" } = {}) {
+export function narrationStyleIssues(text, { endingMode = "none", narrativeProfile = "standard" } = {}) {
   const raw = String(text || "").trim();
   const issues = [];
+  const sceneMode = narrativeProfile === "scene";
   const metaMarkers = raw.match(FINALE_MARKERS) || [];
   if (endingMode !== "story" && metaMarkers.length) issues.push("finale-marker");
   if (endingMode === "story" && (raw.match(/全剧终/gu) || []).length > 1) issues.push("repeated-finale-marker");
   const paragraphs = raw.split(/\n+/).map((item) => item.trim()).filter(Boolean);
-  if (paragraphs.length < 15) issues.push("too-few-paragraphs");
-  if (paragraphs.length > 40) issues.push("too-many-paragraphs");
   const thoughtParagraphs = paragraphs.filter((item) => /^[（(].*[）)]$/u.test(item));
   const hasThought = thoughtParagraphs.length > 0;
-  if (!hasThought) issues.push("missing-thought");
   const purposefulThought = thoughtParagraphs.some((item) => PURPOSEFUL_THOUGHT.test(item.replace(/[（()）]/gu, "")));
   if (purposefulThought) issues.push("thought-purposeful");
   const lastParagraph = paragraphs[paragraphs.length - 1] || "";
   const hasHook = /[（(]|[？?]|还没|尚未|正要|刚想|似乎|忽然|突然|盯着|看着|看向|望向|伸手|开口|停顿|犹豫|沉默|皱眉|回头|转身|站起|递|拿|反应|等着|等待|临近|快到|马上|日程|集合|外勤|打卡|会议/.test(lastParagraph);
-  if (paragraphs.length && !hasHook) issues.push("missing-hook");
   const chars = [...raw].length;
-  if (chars < 1100) issues.push("too-short");
+  const reportTone = REPORT_TONE_RE.test(raw);
+  const clicheMatches = raw.match(CLICHE_RE) || [];
+  const clicheCount = clicheMatches.length;
+  const mechanicalStarters = paragraphs.filter((item) => MECHANICAL_STARTERS_RE.test(item)).length;
+  if (sceneMode) {
+    if (paragraphs.length < 6) issues.push("too-few-paragraphs");
+    if (paragraphs.length > 26) issues.push("too-many-paragraphs");
+    if (!hasThought) issues.push("no-thought"); // 仅记录，不作为场景流必须项/严重项
+    if (chars < 550) issues.push("too-short");
+    if (chars > 4200) issues.push("too-long");
+    if (reportTone) issues.push("report-tone");
+    if (clicheCount >= 3) issues.push("cliche-pile");
+    if (mechanicalStarters >= 2) issues.push("mechanical-transitions");
+    if (paragraphs.length && !hasHook) issues.push("no-hook"); // 仅记录，不强制
+  } else {
+    if (paragraphs.length < 15) issues.push("too-few-paragraphs");
+    if (paragraphs.length > 40) issues.push("too-many-paragraphs");
+    if (!hasThought) issues.push("missing-thought");
+    if (paragraphs.length && !hasHook) issues.push("missing-hook");
+    if (chars < 1100) issues.push("too-short");
+  }
   if (chars > 4200) issues.push("too-long");
   const sentences = raw.split(/[。！？!?…\n]+/u).map((item) => item.trim()).filter((item) => item.length >= 4);
   const counts = new Map();
@@ -73,9 +105,12 @@ export function narrationStyleIssues(text, { endingMode = "none" } = {}) {
   if (maxRepeat >= 3 || repeated.length >= 2) issues.push("repeated-sentences");
   const finalityCount = (raw.match(FINALITY_TERMS) || []).length;
   if (finalityCount >= 12 && finalityCount / Math.max(1, chars) > 0.012) issues.push("finality-word-pile");
-  const severe = issues.some((item) => ["finale-marker", "repeated-finale-marker", "repeated-sentences", "finality-word-pile", "too-short", "too-few-paragraphs", "missing-thought", "missing-hook", "thought-purposeful"].includes(item)) || chars > 5000 || paragraphs.length > 45;
-  return { issues, severe, chars, paragraphs: paragraphs.length, hasThought, hasHook, purposefulThought, maxRepeat, finalityCount, metaMarkers };
+  const severe = sceneMode
+    ? issues.some((item) => ["finale-marker", "repeated-finale-marker", "repeated-sentences", "finality-word-pile", "report-tone", "cliche-pile", "mechanical-transitions", "too-short", "too-few-paragraphs", "thought-purposeful"].includes(item)) || chars > 5000 || paragraphs.length > 32
+    : issues.some((item) => ["finale-marker", "repeated-finale-marker", "repeated-sentences", "finality-word-pile", "too-short", "too-few-paragraphs", "missing-thought", "missing-hook", "thought-purposeful"].includes(item)) || chars > 5000 || paragraphs.length > 45;
+  return { issues, severe, chars, paragraphs: paragraphs.length, hasThought, hasHook, purposefulThought, maxRepeat, finalityCount, metaMarkers, reportTone, clicheCount, mechanicalStarters, profile: sceneMode ? "scene" : "standard" };
 }
+
 
 export function normalizeNarrationScene(raw, { location = "" } = {}) {
   const source = raw && typeof raw === "object" ? raw : {};

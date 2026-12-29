@@ -25,7 +25,11 @@ export async function narrate(body = {}, bootstrap = null) {
   const lore = narrateLore(bootstrap, promptProfile);
   const requiredDetails = (Array.isArray(body.requiredDetails) ? body.requiredDetails : []).map((item) => String(item || "").trim()).filter(Boolean).slice(0, 12);
   const endingMode = ["none", "chapter", "story"].includes(body.endingMode) ? body.endingMode : "none";
+  // 移动端默认“场景流”叙事：场景体验优先，不再按 15 段/强制心理/强制钩子/报菜名清单填表。
+  const narrativeProfile = body.narrativeProfile === "standard" ? "standard" : "scene";
+  const sceneMode = narrativeProfile === "scene";
   const prompt = buildNarrationPrompt({
+    narrativeProfile,
     input: body.input || "",
     action: body.action || {},
     result: body.result || {},
@@ -110,7 +114,7 @@ export async function narrate(body = {}, bootstrap = null) {
     facts = first.facts;
     items = first.items;
     scene = first.scene;
-    const firstStyle = narrationStyleIssues(text, { endingMode });
+    const firstStyle = narrationStyleIssues(text, { endingMode, narrativeProfile });
     if (firstStyle.severe) {
       styleRetryUsed = true;
       styleIssues = firstStyle.issues;
@@ -118,7 +122,9 @@ export async function narrate(body = {}, bootstrap = null) {
         const retryUser = prompt.user + "\n<STYLE_RETRY>" + JSON.stringify({
           endingMode,
           issues: firstStyle.issues,
-          instruction: "只重写叙述文本，不要解释问题。保持行动结果和既有事实，删除同义反复、终局宣告、总结式收尾和生硬腔；按风格契约输出至少 15 个逻辑段、约 1200-2600 个中文字符的自然中文，至少 1 段（）心理描写（每段只写 1 句、不超过 40 字，只补充当下感受或含蓄暗示，不写明确计划、决定或指向未来/未出场人物的结论），文末留下具体钩子（他人反应/未完成动作/心理/临近日程）；短行动也要展开完整过程、环境、反应与钩子。"
+          instruction: sceneMode
+            ? "只重写叙述文本，不要解释问题。保持行动结果和既有事实；按场景流笔法写：通常 8–14 个逻辑段、约 700–1600 个中文字符（不少于 6 段/550 字），自然、具体、克制；不要写成行动报告/清单，不要逐项复述 RESULT/OUTCOMES，不要用“首先/其次/最后/行动成功/行动失败/判定/结算/耗时”当骨架；不强制心理段与钩子；删除套话、终局宣告和总结式收尾；把结果写进现场变化（物件、动作、对白、身体反应、时间流动）。"
+            : "只重写叙述文本，不要解释问题。保持行动结果和既有事实，删除同义反复、终局宣告、总结式收尾和生硬腔；按风格契约输出至少 15 个逻辑段、约 1200-2600 个中文字符的自然中文，至少 1 段（）心理描写（每段只写 1 句、不超过 40 字，只补充当下感受或含蓄暗示，不写明确计划、决定或指向未来/未出场人物的结论），文末留下具体钩子（他人反应/未完成动作/心理/临近日程）；短行动也要展开完整过程、环境、反应与钩子。"
         }) + "</STYLE_RETRY>";
         const retry = extractNarration(await call({ system: prompt.system, user: retryUser, maxTokens: 4600, temperature: 0.55 }));
         if (retry?.text) {
@@ -128,17 +134,20 @@ export async function narrate(body = {}, bootstrap = null) {
           scene = retry.scene || scene;
         }
       } catch (_) {}
-      styleIssues = narrationStyleIssues(text, { endingMode }).issues;
+      styleIssues = narrationStyleIssues(text, { endingMode, narrativeProfile }).issues;
     }
-    const firstStructure = narrationStyleIssues(text, { endingMode });
-    if (firstStructure.severe && firstStructure.issues.some((item) => ["too-few-paragraphs", "missing-thought", "missing-hook", "too-short"].includes(item))) {
+    const firstStructure = narrationStyleIssues(text, { endingMode, narrativeProfile });
+    const structureRetryIssues = sceneMode ? ["too-few-paragraphs", "too-short", "report-tone", "cliche-pile", "mechanical-transitions"] : ["too-few-paragraphs", "missing-thought", "missing-hook", "too-short"];
+    if (firstStructure.severe && firstStructure.issues.some((item) => structureRetryIssues.includes(item))) {
       structureRetryUsed = true;
       try {
         const retryUser = prompt.user + "\n<STRUCTURE_RETRY>" + JSON.stringify({
           issues: firstStructure.issues,
           paragraphs: firstStructure.paragraphs,
           chars: firstStructure.chars,
-          instruction: "只重写叙述文本。必须至少 15 个逻辑段（每段单独成行、空行分隔）、约 1200-2600 个中文字符、至少 1 段用（）包裹的角色心理描写（每段只写 1 句、不超过 40 字，只作当前补充与含蓄暗示，不写明确计划、决定或未来指向），文末必须有具体钩子；保持行动结果、事实与已有画面细节，不要只加空段凑数。"
+          instruction: sceneMode
+            ? "只重写叙述文本。不要写成报告或清单；通常 8–14 个逻辑段、约 700–1600 个中文字符（不少于 6 段/550 字）；按场景流笔法：具体细节有取舍、对白像活人说话、结果藏在现场变化里、结尾落在一个具体动作/物件/对白/安静画面上；不要复述 RESULT/OUTCOMES 字段，不要用“首先/其次/最后/行动成功/失败/判定/结算/耗时”当骨架；不强制心理段与钩子；保持行动结果、事实与已有画面细节。"
+            : "只重写叙述文本。必须至少 15 个逻辑段（每段单独成行、空行分隔）、约 1200-2600 个中文字符、至少 1 段用（）包裹的角色心理描写（每段只写 1 句、不超过 40 字，只作当前补充与含蓄暗示，不写明确计划、决定或未来指向），文末必须有具体钩子；保持行动结果、事实与已有画面细节，不要只加空段凑数。"
         }) + "</STRUCTURE_RETRY>";
         const retry = extractNarration(await call({ system: prompt.system, user: retryUser, maxTokens: 4600, temperature: 0.62 }));
         if (retry?.text) {
@@ -148,7 +157,7 @@ export async function narrate(body = {}, bootstrap = null) {
           scene = retry.scene || scene;
         }
       } catch (_) {}
-      styleIssues = narrationStyleIssues(text, { endingMode }).issues;
+      styleIssues = narrationStyleIssues(text, { endingMode, narrativeProfile }).issues;
     }
     if (requiredDetails.length) {
       const coverage = detailCoverage(text, requiredDetails);
@@ -225,7 +234,7 @@ export async function narrate(body = {}, bootstrap = null) {
   }
   text = sanitizeNarrationText(text, { endingMode });
   if (scene?.description) scene = { ...scene, description: sanitizeNarrationText(scene.description, { endingMode }) };
-  styleIssues = narrationStyleIssues(text, { endingMode }).issues;
+  styleIssues = narrationStyleIssues(text, { endingMode, narrativeProfile }).issues;
   if (!text) {
     generatedBy = "fallback";
     if (!fallbackReason) fallbackReason = fallbackReason || "empty-narration";
@@ -239,8 +248,8 @@ export async function narrate(body = {}, bootstrap = null) {
   }
   return {
     ok: true, text, scene, facts, items, generatedBy, fallbackReason, error: errorMessage, endingMode,
-    styleRetryUsed, structureRetryUsed, styleIssues, terminalClaimRetryUsed, terminalClaimsRemoved,
-    styleStats: { ...narrationStyleIssues(text, { endingMode }) },
+    narrativeProfile, styleRetryUsed, structureRetryUsed, styleIssues, terminalClaimRetryUsed, terminalClaimsRemoved,
+    styleStats: { ...narrationStyleIssues(text, { endingMode, narrativeProfile }) },
     usage
   };
 }

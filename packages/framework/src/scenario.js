@@ -3,6 +3,7 @@ import { VM_READER_CONTRACT, normalizeVmPromptText } from "./vm-prompt.js";
 import { normalizeEntityState } from "./entity-state.js";
 import { ACTION_LABELS } from "./action-presets.js";
 import { narrationStyleContract } from "./narration-style.js";
+import { SCENE_CRAFT, SCENE_READER_CONTRACT, SCENE_RESULT_RULES } from "./narrative-craft.js";
 import { compactActorForPrompt, compactCharacterForPrompt, compactNarrationStateForPrompt, compactWorldActorsForPrompt } from "./context-compression.js";
 const ACTION_OUTPUT_SCHEMA = "必须返回：{\"resolvedLabel\":\"观察\",\"confidence\":0.9,\"fallbackRequired\":false,\"fallbackReason\":\"\",\"intent\":\"normal\",\"shopQuery\":\"\",\"orderId\":\"\",\"temporaryEntities\":[],\"injuries\":[],\"automations\":[],\"causality\":{\"assessment\":\"neutral\",\"violation\":false,\"severity\":\"none\",\"reason\":\"\"},\"attempt\":false,\"attemptReasons\":[],\"visibility\":\"public\",\"observationItems\":[],\"movementPlan\":null,\"layers\":{\"motivation\":\"\",\"behavior\":\"\",\"modifiers\":[],\"resultClaims\":[]},\"label\":\"...\",\"description\":\"...\",\"time\":5,\"risk\":\"low\",\"difficulty\":\"normal\",\"check\":{\"type\":\"d20\",\"target\":12},\"quality\":null,\"relevance\":\"relevant\",\"locationBound\":true,\"requiredLocation\":\"当前地点\",\"remote\":false,\"requirements\":[],\"effects\":[...],\"failureEffects\":[...],\"successText\":\"...\",\"failureText\":\"...\",\"steps\":[],\"appropriateness\":\"appropriate\",\"appropriatenessReason\":\"\",\"penaltyCondition\":\"\",\"penaltyStat\":\"\",\"reputationSeverity\":\"none\"}";
 const CORE_STATS = ["resolve", "insight", "agility", "presence", "stability", "energy"];
@@ -936,8 +937,8 @@ export function compactNarrationState(state) {
   };
 }
 
-export function buildNarrationPrompt({ input, action, result, actor, scenario, before, after, recent = [], lore = "", outcomes = [], penalty = null, automations = [], facts = [], requiredDetails = [], endingMode = "none", attemptReasons = [], reasons = [], blocker = null, schedule = [], nextSchedule = null, currency = null, deliveries = [], notices = [] }) {
-  const system = [
+export function buildNarrationPrompt({ input, action, result, actor, scenario, before, after, recent = [], lore = "", outcomes = [], penalty = null, automations = [], facts = [], narrativeProfile = "standard", requiredDetails = [], endingMode = "none", attemptReasons = [], reasons = [], blocker = null, schedule = [], nextSchedule = null, currency = null, deliveries = [], notices = [] }) {
+  const systemBase = [
     "你是 V-model 的叙述者，不是规则裁决器，也不是行动建议器。",
     playerIdentityRule(actor?.name),
     VM_READER_CONTRACT,
@@ -974,7 +975,20 @@ export function buildNarrationPrompt({ input, action, result, actor, scenario, b
     "当 scene.changed=true 时必须同时输出 scene.changedAfter（非负整数）：它是切换边界的逻辑段序号，不是固定段数。数值表示上一个场景最后一个逻辑段与下一个场景第一个逻辑段之间、新场景第一个逻辑段之前已经有多少个旧场景/过渡逻辑段。只按实际场景边界判断：若新场景从第 1 个逻辑段开始则为 0；若旧场景最后一段之后紧接新场景，则等于新场景之前的所有逻辑段数量。不要固定为 2，不要按字数或页码猜测；scene.changed=false 时省略该字段。",
     "items 只列出正文中实际提及、且对当前行动或剧情有价值的物品名称；普通环境物、家具、装饰、无行动意义的物件不要列出。name 必须是正文出现的名称，没有则返回空数组；不要编造新物品。",
     "只返回 JSON：{\"text\":\"叙述文本\",\"scene\":{\"name\":\"当前场景短标题\",\"description\":\"2-4 句场景摘要\",\"objective\":\"\",\"changed\":false,\"changedAfter\":null},\"facts\":[\"<FACTS> 中的 id\"],\"items\":[\"正文中提及的有价值物品名\"]}。facts 只能列出 <FACTS> 中存在、且本次 RESULT/AFTER 明确建立的事实 id；不得自造文本、不得列入玩家主张、修饰语、台词、猜测、黑箱候选或未发生的结果；可以为空数组。"
-  ].join("\n");
+  ];
+  let systemLines = systemBase;
+  if (narrativeProfile === "scene") {
+    // 场景流 profile（移动端）：去掉“15 段/强制心理/强制钩子/报菜名/逐条复述结果”等清单式规则，
+    // 换成笔法框架 + 原创范本 + 把结果写进现场；事实/身份/终端/金额/物品/输出 JSON 等硬规则保留。
+    const drop = [
+      "【VM 阅读器统一输出契约】", "【叙述风格与收束契约】", "结构硬要求：", "只叙述已经发生的行动结果。",
+      "必须体现：行动是否成功", "如果 OUTCOMES 有多步", "如果行动包含观察", "如果 REQUIRED_DETAILS 非空",
+      "玩家输入越短", "角色对白必须使用 角色名", "当前角色的心理活动必须单独成段"
+    ];
+    systemLines = systemBase.filter((line) => !drop.some((needle) => line.includes(needle)));
+    systemLines.splice(2, 0, SCENE_READER_CONTRACT, SCENE_CRAFT, SCENE_RESULT_RULES);
+  }
+  const system = systemLines.join("\n");
   const beforeActor = (before?.actors || []).find((item) => item?.id === actor?.id) || null;
   const afterActor = (after?.actors || []).find((item) => item?.id === actor?.id) || null;
   const beforeLocation = beforeActor?.location || actor?.location || scenario?.location || "";
