@@ -5,6 +5,7 @@ import { publicProviders, getActiveProviderPublic, saveProvider, clearProviderKe
 import { normalizeUsageSettings, parseUsageSettingsInput } from "/packages/usage/ai-usage.js";
 import { judgeAction } from "./offline-interpreter.js";
 import { narrate, auditNarration, segmentReader } from "./offline-narration.js";
+import { expandPerformScene } from "./offline-perform.js";
 import { terminalChat, friendReview, supplierOffer, evaluateCommitment, actorIntents, shopBrowse, shopQuote } from "./offline-terminal.js";
 import { getCodex, encounterCodex, deleteCodex } from "./offline-codex.js";
 import { buildScenarioPrompt, normalizeStrictScenario, promptEchoScore, detectWorldbookTimePoint, findWorldbookSceneGuides } from "/packages/framework/src/scenario.js";
@@ -476,6 +477,11 @@ async function handleCore(request, url) {
   // ---- 开局场景生成 ----
   if (method === "POST" && pathName === "/api/strict/scenario/generate") {
     try { return jsonResponse(await generateScenario(await readBody(request))); } catch (error) { return errorResponse(error.message, 400); }
+  }
+
+  // 演绎模式：玩家脚本 → AI 扩写成片（独立于 RPG 的世界书/存档/判定/终端链路）。
+  if (method === "POST" && pathName === "/api/perform/expand") {
+    try { return jsonResponse(await expandPerformScene(await readBody(request))); } catch (error) { return errorResponse(error.message, 400); }
   }
 
   return null;

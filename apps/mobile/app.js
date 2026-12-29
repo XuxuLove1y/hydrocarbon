@@ -1,6 +1,7 @@
 // 烃 / 移动版（独立横屏 PWA）— M1：标题 / 设置 / 前置处理（导入 + 书架）/ 开局 / 游戏占位。
 import { resolveViewport } from "/viewport-logic.js";
 import { playRouteFx, routeMotionDirection } from "/motion.js";
+import { mountPerform } from "/perform.js";
 // 设计逻辑对齐桌面端：空白启动 → 模型配置 → 导入世界书/人物卡 → 转换自洽 → 选书架 → 生成开局 → 进入游戏。
 // 复用 /apps/web/offline/* 引擎与 /packages/* 规则；不复用桌面 DOM/CSS。
 import { TITLE_MASCOT_HTML } from "/vendor/title-mascot-markup.js";
@@ -40,6 +41,8 @@ async function refreshTopbar(route = "") {
   }
   $("#topSettings")?.classList.toggle("on", route === "settings");
   $("#topSettings")?.setAttribute("href", "#/settings");
+  $("#topPerform")?.classList.toggle("on", route === "perform");
+  $("#topPerform")?.setAttribute("href", "#/perform");
   $("#topManage")?.classList.toggle("on", route === "manage");
   $("#topManage")?.setAttribute("href", "#/manage");
 }
@@ -116,11 +119,13 @@ async function mountTitle() {
         <h1><span class="title-wordmark">烃</span><small class="title-suffix">AI · TRPG 叙事引擎</small></h1>
         <div class="title-actions">
           <button type="button" class="btn primary" id="titlePrimary">${esc(primaryLabel)}</button>
+          <a class="btn perform-entry" id="titlePerform" href="#/perform" title="写剧情脚本，AI 扩写成片；独立于 RPG，不需要世界书">演绎模式</a>
           ${hasScenario ? `<button type="button" class="btn" id="titleRegenerate">重新生成开局场景</button>` : ""}
           <button type="button" class="btn ghost" id="titleManage">资源与存档</button>
           <button type="button" class="btn ghost install-entry" id="titleInstall" data-install-open hidden>安装到主屏幕</button>
         </div>
         <p class="title-note" id="titleNote"></p>
+        <p class="title-perform-hint">演绎模式：你写剧情脚本，AI 扩写成片；独立存档，不需要世界书。<a class="inline-link" href="#/perform">进入</a></p>
       </div>
       <div class="title-mascot-slot">${TITLE_MASCOT_HTML}</div>
       <aside class="progress-card" aria-label="当前进度">
@@ -1240,6 +1245,7 @@ function syncShellViewport() {
     // 只有软键盘真的打开时才跟随 visualViewport.offsetTop；工具栏/重新进入后的 374px 陈旧高度不算键盘，回退整屏并归零。
     const kbTop = state.keyboardOpen ? state.offsetTop : 0;
     document.documentElement.style.setProperty("--kb-top", kbTop + "px");
+    try { document.body.classList.toggle("kb-open", state.keyboardOpen); } catch (_) {}
     if (!state.keyboardOpen) {
       resetDocumentScroll();
       const vv = window.visualViewport;
@@ -1342,6 +1348,7 @@ async function render() {
     else if (route === "manage") await mountManageRoute();
     else if (route === "setup") await mountSetup();
     else if (route === "assets") await mountAssets();
+    else if (route === "perform") cleanup = (await mountPerform(app)) || null;
     else if (route === "game") await mountGame();
     else await mountTitle();
   } catch (error) {

@@ -644,6 +644,10 @@ body[data-route="game"] .toast-host { top: calc(env(safe-area-inset-top, 0px) + 
   .hud-sheet.is-wide { width: min(700px, 95vw); }
 }
 
+.btn.perform-entry { border-color: rgba(47, 109, 117, .32); background: rgba(123, 214, 207, .1); color: #2f5f63; }
+.title-perform-hint { margin: 4px 0 0; font: 500 9px/1.45 var(--ui); color: #827b72; }
+.title-perform-hint .inline-link { color: #356f76; text-decoration: underline; text-underline-offset: 2px; }
+
 /* ---------- 弹窗 ---------- */
 .modal { position: fixed; top: var(--kb-top, 0px); left: 0; right: 0; bottom: auto; height: var(--app-vh, 100dvh); z-index: 1300; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(18, 20, 21, 0.46); backdrop-filter: blur(10px); }
 body[data-route="game"] .modal { height: var(--game-vh, 100dvh); }

@@ -4,6 +4,7 @@
 export const ROUTE_MOTION = Object.freeze({
   title: { order: 0, index: "00", code: "TITLE", label: "标题" },
   setup: { order: 1, index: "01", code: "SETUP", label: "前置处理" },
+  perform: { order: 1, index: "06", code: "PERFORM", label: "演绎" },
   settings: { order: 2, index: "02", code: "SETTINGS", label: "设置" },
   manage: { order: 2, index: "03", code: "ARCHIVE", label: "资源与存档" },
   assets: { order: 3, index: "04", code: "ASSETS", label: "素材匹配" },
