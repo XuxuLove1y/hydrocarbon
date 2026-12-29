@@ -133,7 +133,7 @@ async function generateScenario(body = {}) {
     attempts = attempt + 1;
     const retry = attempt > 0;
     const context = retry ? slimContext : fullContext;
-    const promptText = buildScenarioPrompt(context);
+    const promptText = buildScenarioPrompt({ ...context, narrativeProfile: "scene" });
     const reason = lastError ? String(lastError.message || lastError).slice(0, 180) : "";
     const retryNote = retry
       ? `\n\n<RETRY_NOTE>${reason ? "上一次生成失败：" + reason + "。" : ""}这一次必须直接写一个发生在游戏世界里的具体开场：opening 第一段以「第1天 星期X HH:MM」开头，写角色此刻的地点、动作、感官细节、在场人物反应或对白；绝不要复述、照抄 PLAYER_PROMPT 原文或把它当正文；不要出现「玩家」「开局描述」「提示词」等元叙述词；actions 至少 3 个。只返回一个合法 JSON 对象，不要 Markdown/解释。</RETRY_NOTE>`

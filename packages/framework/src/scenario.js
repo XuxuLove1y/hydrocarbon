@@ -3,7 +3,7 @@ import { VM_READER_CONTRACT, normalizeVmPromptText } from "./vm-prompt.js";
 import { normalizeEntityState } from "./entity-state.js";
 import { ACTION_LABELS } from "./action-presets.js";
 import { narrationStyleContract } from "./narration-style.js";
-import { SCENE_CRAFT, SCENE_READER_CONTRACT, SCENE_RESULT_RULES } from "./narrative-craft.js";
+import { SCENE_CRAFT, SCENE_READER_CONTRACT, SCENE_RESULT_RULES, SCENE_OPENING_RULES } from "./narrative-craft.js";
 import { compactActorForPrompt, compactCharacterForPrompt, compactNarrationStateForPrompt, compactWorldActorsForPrompt } from "./context-compression.js";
 const ACTION_OUTPUT_SCHEMA = "必须返回：{\"resolvedLabel\":\"观察\",\"confidence\":0.9,\"fallbackRequired\":false,\"fallbackReason\":\"\",\"intent\":\"normal\",\"shopQuery\":\"\",\"orderId\":\"\",\"temporaryEntities\":[],\"injuries\":[],\"automations\":[],\"causality\":{\"assessment\":\"neutral\",\"violation\":false,\"severity\":\"none\",\"reason\":\"\"},\"attempt\":false,\"attemptReasons\":[],\"visibility\":\"public\",\"observationItems\":[],\"movementPlan\":null,\"layers\":{\"motivation\":\"\",\"behavior\":\"\",\"modifiers\":[],\"resultClaims\":[]},\"label\":\"...\",\"description\":\"...\",\"time\":5,\"risk\":\"low\",\"difficulty\":\"normal\",\"check\":{\"type\":\"d20\",\"target\":12},\"quality\":null,\"relevance\":\"relevant\",\"locationBound\":true,\"requiredLocation\":\"当前地点\",\"remote\":false,\"requirements\":[],\"effects\":[...],\"failureEffects\":[...],\"successText\":\"...\",\"failureText\":\"...\",\"steps\":[],\"appropriateness\":\"appropriate\",\"appropriatenessReason\":\"\",\"penaltyCondition\":\"\",\"penaltyStat\":\"\",\"reputationSeverity\":\"none\"}";
 const CORE_STATS = ["resolve", "insight", "agility", "presence", "stability", "energy"];
@@ -403,9 +403,9 @@ export function playerIdentityRule(name) {
   return `玩家身份规则：本局玩家只扮演「${who}」。世界书、人物卡、关系表、角色设定里出现的其他角色名或称谓（例如某个既有主角、指挥官、组织成员或其他人物）都是独立角色，不是玩家。不得把玩家称作他们的名字或称谓，不得把玩家写成他们，也不得把指向他们的关系、称呼、好感自动套到玩家身上。角色对玩家说话/称呼时，用「你」或「${who}」；设定里的关系对象若写的是另一个名字，就按那个独立角色处理。`;
 }
 
-export function buildScenarioPrompt({ actor, prompt, entities = [], lore = "", currentTime = null, sceneGuides = [], ownerships = [], affiliations = [], worldModelLore = "" }) {
+export function buildScenarioPrompt({ actor, prompt, entities = [], lore = "", currentTime = null, sceneGuides = [], ownerships = [], affiliations = [], worldModelLore = "", narrativeProfile = "standard" }) {
   const names = entities.slice(0, 140).map((item) => `${item.kind}:${item.name}`).join("；");
-  const system = [
+  const systemBase = [
     "你是 V-model 的 AI 开局场景生成器。",
     playerIdentityRule(actor?.name),
     VM_READER_CONTRACT,
@@ -449,7 +449,26 @@ export function buildScenarioPrompt({ actor, prompt, entities = [], lore = "", c
     "如果 PLAYER_PROMPT 本身像一段剧情梗概或设定说明，请从中挑一个具体瞬间落地（例如角色此刻正在做的事、看到的东西、听到的一句话），不要把梗概当正文；开场白里不要出现「玩家」「开局描述」「提示词」等元叙述词。",
     "只有 PLAYER_PROMPT 没有指定时间时，才可以把 CURRENT_TIME 作为时间背景；如果 CURRENT_TIME 也不存在，则使用一个普通时刻，不要凭空编造精确时间点。",
     "如果 CURRENT_SCENE_GUIDE 存在，它只是世界书提供的接入建议；当它与 PLAYER_PROMPT 冲突时，以 PLAYER_PROMPT 为准。"
-  ].join("\n");
+  ];
+  let systemLines = systemBase;
+  if (narrativeProfile === "scene") {
+    // 移动端开场：与行动叙述共用“第二人称你 + 统一声音 + 场景流笔法”，去掉 15 段/强制心理/强制钩子等清单；
+    // 地点/时间/行动卡/schedule/JSON 等硬规则保留。桌面/标准 profile 不变。
+    const drop = [
+      "【VM 阅读器统一输出契约】", "opening 必须至少 15 个逻辑段", "opening 至少包含 1 个逻辑段",
+      "opening 文末必须留下具体钩子", "顶层输出 schedule："
+    ];
+    systemLines = systemBase.filter((line) => !drop.some((needle) => line.includes(needle)));
+    systemLines.splice(
+      2,
+      0,
+      SCENE_READER_CONTRACT,
+      SCENE_CRAFT,
+      SCENE_OPENING_RULES,
+      "顶层输出 schedule：3-5 条当天的默认日程/节点（time 用 HH:MM，title 简短，note 说明，obligation 表示是否必须到场/打卡）；优先采用世界书明确日程；没有则给出合理的上班/外勤/午休/下班节奏；这些日程会显示在终端「下一节点/今日安排」，也是后续行动的张力来源（不必在开场强行预告）。"
+    );
+  }
+  const system = systemLines.join("\n");
   const user = [
     "<PLAYER_PROMPT>", text(prompt, "从当前世界的一个普通时刻开始。"), "</PLAYER_PROMPT>",
     "<ACTOR>", actor?.name || "未知角色", "</ACTOR>",
