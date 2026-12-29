@@ -1,6 +1,6 @@
 ﻿# 叙事语料库（场景流 v3 种子集）
 
-> 配套文档：`docs/narrative-framework.md`；实现：`packages/framework/src/narrative-craft.js`。  
+> 配套文档：`docs/narrative-framework.md`；经典 Gal 类型语料：`docs/narrative-corpus-gal.md`；实现：`packages/framework/src/narrative-craft.js`。  
 > 本文件记录“收集了什么、为什么选、提炼出什么”。公版文本仅作写作研究、短引文并注明出处，不进入提示词与发行包；原创范本为烃 / Hydrocarbon 项目原创，可进入提示词与发行包。  
 > 说明：原创范本里的角色名（安洁莉娜、栩宝等）只是场景示例；给 AI 的提示词里会明确“只学笔法，不照抄人物/设定/句子”。
 
