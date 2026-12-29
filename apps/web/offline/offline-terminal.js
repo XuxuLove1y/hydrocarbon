@@ -36,6 +36,7 @@ function appendChatEmoji(reply, contactName, persona) {
 export async function terminalChat(body = {}) {
   const contact = body.contact && typeof body.contact === "object" ? body.contact : {};
   const contactName = String(contact.name || "联系人").trim().slice(0, 80) || "联系人";
+  const playerName = String(body.actorName || body.playerName || "玩家").trim().slice(0, 80) || "玩家";
   const message = String(body.message || "").trim();
   if (!message) throw new Error("消息不能为空");
   if (lowInformationChat(message)) {
@@ -44,12 +45,14 @@ export async function terminalChat(body = {}) {
   const persona = String(contact.persona || "").trim().slice(0, 1600);
   const status = String(contact.status || "").trim().slice(0, 80);
   const history = (Array.isArray(body.history) ? body.history : []).slice(-12).map((entry) => ({
-    role: entry?.from === "me" ? "玩家" : contactName,
+    role: entry?.from === "me" ? `${playerName}（玩家）` : contactName,
     text: String(entry?.text || "").trim().slice(0, 800)
   })).filter((entry) => entry.text);
   const system = [
     "你是 V-model 的终端通讯叙事器，正在扮演玩家通过随身终端私聊的联系人。",
     `联系人：${contactName}${status ? "（" + status + "）" : ""}`,
+    `玩家（当前与你聊天的人）：${playerName}。称呼玩家时用「${playerName}」或「你」。`,
+    "身份规则：角色设定/关系表里提到的其他角色名或称谓（例如某个既有主角、指挥官、组织成员或别的角色）不是玩家；除非与玩家名字相同，否则禁止把玩家称作他们的名字/称谓，也不要把设定里指向别人的关系、好感、称呼套到玩家身上。不要因为设定里写着某人很重要，就把玩家当成那个人。",
     persona ? `角色设定：${persona}` : "",
     "回复要求：像真实即时通讯，简短自然，通常 1 到 3 句，不超过 100 个汉字；保持角色口吻和已有关系。",
     "表情要求：每条回复必须至少包含 1 个 emoji 或颜文字（如 😊✨🎉👍🥺😂）。活泼/亲近/话多的角色用 1-3 个并贴合语气；沉稳/冷淡的角色也保留 1 个克制的表情（如 🙂、…、😌）；不要堆砌，不要每句都重复同一个表情。",
@@ -89,6 +92,7 @@ export async function friendReview(body = {}) {
     `角色：${contactName}`,
     persona ? `角色设定：${persona}` : "",
     `申请者：${currentActor}`,
+    `玩家/申请者叫「${currentActor}」；不要把玩家叫成设定里的其他角色名或称谓，也不要把指向别人的关系套到玩家身上。`,
     "默认必须通过。只有验证消息包含明确的辱骂、威胁、骚扰、诱骗、恶意冒充或严重违背角色底线时，才拒绝。",
     "不要因为申请者陌生、措辞简短、普通寒暄、紧张、奇怪或没有共同话题而拒绝。",
     "回复要符合角色性格，1 到 2 句；必须至少包含 1 个贴合语气的 emoji（活泼角色可 1-2 个，沉稳角色 1 个克制的即可）。",

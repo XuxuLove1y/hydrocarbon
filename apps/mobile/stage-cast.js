@@ -17,6 +17,12 @@ function actorNames(actor) {
   return [...new Set(values.map((item) => String(item || "").trim()).filter(Boolean))];
 }
 
+// 当前这一页文本是否真的出现了该角色（点名/别名）；未出现就不该占立绘位。
+export function actorMentioned(actor, text) {
+  const haystack = String(text || "");
+  return actorNames(actor).some((name) => name && haystack.includes(name));
+}
+
 export function speakerMatches(actor, speaker) {
   const sp = normalizeSpeakerName(speaker);
   if (!sp) return false;
@@ -44,15 +50,38 @@ const GENERIC_GENDER_PATTERNS = [
   { re: /少年|男孩|小伙子/g, gender: "male" },
   { re: /中年(?:男|男子|男人)?/g, gender: "male", age: "middle" },
   { re: /老汉|老者|老翁|老头|老爷爷|大爷/g, gender: "male", age: "elder" },
-  { re: /青年男(?:子|人)?|年轻男人|小伙子/g, gender: "male", age: "young" },
+  { re: /青年男(?:子|人)?|年轻男人|小伙子|男友|男朋友|男伴|男票|未婚夫|丈夫|老公|男生/g, gender: "male", age: "young" },
   { re: /男人|男子|男性|先生/g, gender: "male" },
   { re: /女童|小女孩/g, gender: "female" },
   { re: /少女|女孩|姑娘/g, gender: "female" },
   { re: /中年(?:女|女子|女人)?/g, gender: "female", age: "middle" },
   { re: /老太太|老婆婆|老奶奶|大妈|阿姨/g, gender: "female", age: "elder" },
-  { re: /青年女(?:子|人)?|年轻女人/g, gender: "female", age: "young" },
+  { re: /青年女(?:子|人)?|年轻女人|女友|女朋友|女伴|女票|未婚妻|妻子|老婆|女生/g, gender: "female", age: "young" },
   { re: /女人|女子|女性|女士|老板娘/g, gender: "female" }
 ];
+
+// 说话人本身是关系/身份称呼（未入册的通用 NPC，如“男友”“摊主”“女店员”）：名字比旁白更直接。
+const ROLE_NAME_GENDER = [
+  { re: /(?:男友|男朋友|男伴|男票|未婚夫|丈夫|老公|父亲|爸爸|哥哥|弟弟|儿子)/, gender: "male", visualAge: "young" },
+  { re: /(?:女友|女朋友|女伴|女票|未婚妻|妻子|老婆|母亲|妈妈|姐姐|妹妹|女儿)/, gender: "female", visualAge: "young" },
+  { re: /(?:男童|小男孩|男孩|少年|小伙子|男生|男同学|学长)/, gender: "male", visualAge: "young" },
+  { re: /(?:女童|小女孩|女孩|少女|姑娘|女生|女同学|学姐)/, gender: "female", visualAge: "young" },
+  { re: /(?:大叔|大爷|老先生|老汉|老者|爷爷|父亲|爸爸)/, gender: "male", visualAge: "middle" },
+  { re: /(?:阿姨|大妈|老太太|老婆婆|奶奶|母亲|妈妈)/, gender: "female", visualAge: "middle" },
+  { re: /(?:先生|男士|男人|男子)/, gender: "male", visualAge: "young" },
+  { re: /(?:女士|女人|女子)/, gender: "female", visualAge: "young" }
+];
+function genericTraitFromName(name) {
+  const value = String(name || "").trim();
+  if (!value) return {};
+  for (const pattern of ROLE_NAME_GENDER) {
+    if (pattern.re.test(value)) {
+      const age = /(?:大叔|大爷|老先生|老汉|老者|爷爷|阿姨|大妈|老太太|老婆婆|奶奶)/.test(value) ? "middle" : pattern.visualAge;
+      return { gender: pattern.gender, visualAge: age };
+    }
+  }
+  return {};
+}
 
 function genericTraitFromNarration(beat, { avoidNames = [], speakerName = "" } = {}) {
   if (!beat || String(beat.type || "").toLowerCase() !== "narration") return null;
@@ -95,6 +124,9 @@ function genericTraitFromNarration(beat, { avoidNames = [], speakerName = "" } =
 export function inferGenericNpcTraits({ speaker = "", beats = [], beat = null, historyBeats = [], avoidNames = [], speakerName = "" } = {}) {
   const name = normalizeSpeakerName(speaker);
   if (!name) return {};
+  // 先看名字/身份本身：如“男友”“女友”“男店员”“女店主”，比旁白更明确，避免被默认哈希成女性青年剪影。
+  const fromName = genericTraitFromName(name);
+  if (fromName.gender) return fromName;
   // 当前回合 + 最近历史回合的 beats：同一通用 NPC 在后续回合再次说话时，仍能从之前“男人/女人/少年…”的描述沿用性别。
   const current = Array.isArray(beats) && beats.length ? beats.filter(Boolean) : (beat ? [beat] : []);
   const list = [...(Array.isArray(historyBeats) ? historyBeats.filter(Boolean) : []), ...current];
@@ -130,7 +162,9 @@ export function resolveStageCast({ actor, beat, beats = [], historyBeats = [], s
   const speaker = normalizeSpeakerName(speakerRaw);
   if (!npcs.length) {
     const soloSpeaker = speaker && player && speakerMatches(player, speaker) ? player : null;
-    return { partner: null, speakerActor: soloSpeaker, activeId: soloSpeaker?.id || "", speaker, cue: "single" };
+    const soloMentioned = beatType === "narration" && actorMentioned(player, beat?.text || "");
+    const soloVisible = Boolean(soloSpeaker) || soloMentioned;
+    return { partner: null, speakerActor: soloSpeaker, activeId: soloSpeaker?.id || "", speaker, cue: "single", playerVisible: soloVisible };
   }
   const speakerIsPlayer = Boolean(speaker && player && speakerMatches(player, speaker));
   const speakerNpc = speaker && !speakerIsPlayer ? (npcs.find((item) => speakerMatches(item, speaker)) || null) : null;
@@ -140,10 +174,12 @@ export function resolveStageCast({ actor, beat, beats = [], historyBeats = [], s
     const avoidNames = [player, ...npcs].flatMap((member) => actorNames(member)).filter(Boolean);
     const contextTraits = inferGenericNpcTraits({ speaker, beats, beat, historyBeats, avoidNames, speakerName: speaker });
     const generic = { id: "npc:" + speaker, name: speaker, genericNpc: true, kind: "npc", ...contextTraits };
-    return { partner: generic, speakerActor: generic, activeId: generic.id, speaker, cue: "generic-speaker" };
+    return { partner: generic, speakerActor: generic, activeId: generic.id, speaker, cue: "generic-speaker", playerVisible: false };
   }
   const beatText = String(beat?.text || "");
-  const mentions = npcs
+  // 心理/引用/系统提示里被想到或提到的角色并没有“实际出现”，不占立绘；只有旁白描写与对白说话人/被点名者才上台。
+  const mentionable = beatType === "narration" || beatType === "speech";
+  const mentions = (mentionable ? npcs : [])
     .map((item) => ({ item, index: mentionIndex(beatText, item) }))
     .filter((entry) => entry.index >= 0)
     .sort((a, b) => a.index - b.index);
@@ -160,8 +196,13 @@ export function resolveStageCast({ actor, beat, beats = [], historyBeats = [], s
   if (speakerIsPlayer) speakerActor = player;
   else if (speakerNpc) speakerActor = speakerNpc;
   else if (speaker) speakerActor = partner && speakerMatches(partner, speaker) ? partner : null;
+  // 所见即所得：玩家立绘只在玩家说话、或旁白本页明确点名/描写玩家时出现；
+  // 纯环境旁白、只有 NPC 的页面不再默认挂一个玩家立绘。说话人只有 NPC 时也只看 NPC。
+  let playerVisible = false;
+  if (beatType === "speech") playerVisible = speakerIsPlayer;
+  else if (beatType === "narration") playerVisible = actorMentioned(player, beatText);
 
-  return { partner, speakerActor, activeId: speakerActor?.id || "", speaker, cue };
+  return { partner, speakerActor, activeId: speakerActor?.id || "", speaker, cue, playerVisible };
 }
 
 // 立绘入场/退场/换位规划（纯函数）：

@@ -73,7 +73,7 @@ async function main() {
   await copyTree(path.join(ROOT, "packages"), path.join(OUT, "packages"), { skip: (rel) => rel.includes("node_modules/") || rel.endsWith(".test.mjs") });
   const engineFiles = [
     "offline-api.js", "offline-assets.js", "offline-ai.js", "offline-codex.js", "offline-content.js",
-    "offline-interpreter.js", "offline-narration.js", "offline-store.js", "offline-terminal.js", "offline-util.js", "offline-zip.js", "avatar-crop.js"
+    "offline-interpreter.js", "offline-narration.js", "offline-store.js", "offline-terminal.js", "offline-util.js", "offline-zip.js", "avatar-crop.js", "terminal-claims.js"
   ];
   for (const name of engineFiles) {
     await mkdir(path.join(OUT, "apps", "web", "offline"), { recursive: true });

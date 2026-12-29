@@ -7,7 +7,7 @@ const READER_SYSTEM_RE = /(?:系统提示|系统通知|终端提示|【系统|�
 const SPEAKER_VERB_TAIL = /(?:在[^，。！？\n]{0,24})?(?:笑着说道|笑着说|冷笑道|低声道|轻声道|沉声道|苦笑道|叹道|说道|说|答道|答|问道|问|道|喊道|喊|回答|补充|低声说|开口|笑道|嘟囔)$/u;
 const PRONOUN_SPEAKERS = new Set(["她", "他", "它", "我", "你", "她们", "他们", "我们", "你们", "众人", "有人", "对方"]);
 // 非角色语言：屏幕/脸屏/终端/标牌/字幕/广播等“物件发出的字”，不是某个角色说出的台词。
-// 典型误判：黑色脸屏上亮起一个「ㄴ」→ 被拆成 speech 并归给旁边的示例角色。
+// 典型误判：黑色脸屏上亮起一个「ㄴ」→ 被拆成 speech 并归给旁边的栩栩。
 const DISPLAY_SUBJECT_RE = /(?:屏幕|脸屏|显示屏|字幕|面板|标牌|牌子|终端|广播|投影|全息|纸上|纸面|卡片|便签|纸条|告示|公告|墙)[^：:「」『』“”]{0,18}(?:显示|亮起|亮出|写着|写有|印着|印有|弹出|出现|播报|响起|提示|滚动|浮现)/;
 const SPEECH_CUE_RE = /(?:笑着说|冷笑道|低声道|轻声道|沉声道|苦笑道|叹道|说道|说|答道|答|问道|问|(?<![知街频通味轨跑渠报车水])道|喊道|喊|回答|补充|低声说|开口|笑道|嘟囔|嘀咕|回应|念道|读道|通知|播报)/;
 const DISPLAY_SPEAKER_RE = /^(?:屏幕|脸屏|显示屏|终端|广播|系统|字幕|面板|标牌|提示音|电子音|机械音|扩音器|播报)/;
@@ -31,6 +31,17 @@ export function isNonLanguageQuote(value) {
   return true;
 }
 
+// 物品/环境拟声词：如「咔哒」「咚」「哗啦」「吱呀」。它们不是角色台词；
+// AI 裁切常把「物件发出『咔哒』」误归给旁边的角色，这里统一降级为旁白并在末尾贴回上一段旁白。
+const SFX_WORDS = /^(?:咔哒|咔嚓|咔嗒|喀嚓|咯噔|咯吱|吱呀|吱嘎|嘎吱|嘎达|哐当|哐啷|哐|哗啦|哗哗|啪嗒|啪啦|噼啪|乒乓|叮当|叮咚|叮铃|滴答|嘀嗒|滴滴|沙沙|簌簌|嗡嗡|轰轰|轰隆|呼哧|呼啦|扑通|咕噜|咕咚|咕嘟|吧嗒|滴嘟|嘟嘟|呜呜|咚咚|砰砰|啪啪|铛铛|当当|哒哒|咔咔|滋啦|嘶嘶|唰|嗖|咻|嘭|嘣|噗|嘎|吱|啪|砰|咚|哗|嗡|轰|叮|铛|哒|咔|滋|嘶|滴|嗒|嘟|呜|呼|隆|响|乓|哐|嚓|喀|锵|铃|鸣)(?:的?一声|的?一声响|作响)?$/u;
+export function isSoundEffectQuote(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return false;
+  const inner = raw.replace(/^[「『“"]+|[」』”"]+$/g, "").replace(/[\s，。！？、…—\-~～,.!?:：;；'"“”‘’「」『』（）()\[\]【】《》<>·•]/g, "").trim();
+  if (!inner || inner.length > 10) return false;
+  return SFX_WORDS.test(inner);
+}
+
 export function normalizeReaderText(value) {
   let text = String(value || "");
   // 旧稿「台词」某某答 → 某某答：「台词」；保留直角引号，便于按「角色：台词」拆出说话人。
@@ -50,7 +61,7 @@ function knownNames(names) {
   return [...new Set((Array.isArray(names) ? names : []).map((item) => String(item || "").trim()).filter(Boolean))].sort((a, b) => b.length - a.length);
 }
 
-// 从「示例角色笑着说」「示例角色把糖抛过来，笑着说」等前缀里解析说话人；已知角色名优先。
+// 从「安洁莉娜笑着说」「安洁莉娜把糖抛过来，笑着说」等前缀里解析说话人；已知角色名优先。
 export function resolveSpeaker(raw, names = [], fallback = "角色") {
   const text = String(raw || "").trim();
   if (!text) return fallback;
@@ -66,10 +77,22 @@ export function resolveSpeaker(raw, names = [], fallback = "角色") {
   return fallback;
 }
 
+// 引语后面跟着的常见人物/关系称呼（未知 NPC 也能识别）：「洗完了吗？」男友靠在门边…
+// 不能把这类“说话人写在引语后”的台词默认归给玩家/fallback；那样会把 NPC 的话显示成玩家说的。
+const AFTER_QUOTE_ROLE_RE = /^(室友|男友|女朋友|男友|女朋友|男朋友|女友|丈夫|妻子|老公|老婆|父亲|母亲|爸爸|妈妈|哥哥|姐姐|弟弟|妹妹|儿子|女儿|同学|朋友|同事|医生|护士|老师|学生|老板|老板娘|店员|店主|摊主|掌柜|侍者|服务员|司机|队长|守卫|士兵|警官|向导|前台|房东|邻居|客人|顾客|陌生人|路人|男人|女人|少年|少女|青年|老人|孩子|男生|女生|大叔|阿姨)/;
 export function extractSpeaker(block, fallback = "角色", names = []) {
   const text = String(block || "");
   const after = text.match(/[」”]\s*([\u4e00-\u9fa5A-Za-z0-9_·]{1,8})(?:笑着说|冷笑道|低声道|轻声道|沉声道|苦笑道|叹道|说道|说|问|答|道|笑|叹|喊|低声|轻声|开口|回应|嘀咕|嘟囔|补充|打断)/);
   if (after) return resolveSpeaker(after[1], names, after[1]);
+  // 引语后没有“说/道”也行：「」室友靠在门边，语气里带着困意。——按已知名字或人物称呼归属。
+  const afterQuote = text.match(/[」”]\s*([^\s，。！？、；：,.!?]{1,8})/);
+  if (afterQuote) {
+    const tail = afterQuote[1];
+    const known = knownNames(names).find((name) => tail.startsWith(name));
+    if (known) return known;
+    const role = tail.match(AFTER_QUOTE_ROLE_RE);
+    if (role) return role[1];
+  }
   const before = text.match(/^([\u4e00-\u9fa5A-Za-z0-9_·]{1,8})(?:笑着说|冷笑道|低声道|轻声道|沉声道|苦笑道|叹道|说道|说|问|答|道|笑|叹|喊|低声|轻声|开口|回应|嘀咕|嘟囔|补充|打断)[：:，,]/);
   if (before) return resolveSpeaker(before[1], names, before[1]);
   const colon = text.match(/^([^\s：:「」『』“”"]{1,20})[：:]\s*[「『“"]/);
@@ -136,7 +159,7 @@ export function parseReaderLines(value, fallbackSpeaker = "角色", names = []) 
     if (!prefixTrim) {
       const explicitSpeaker = extractSpeaker(line, "", list);
       // 非语言符号（「ㄴ」/「……」）或“屏幕上显示「…」”这类非角色文字：留在旁白里，绝不套用 fallbackSpeaker。
-      if ((isNonLanguageQuote(quote) && !explicitSpeaker) || (!explicitSpeaker && DISPLAY_SUBJECT_RE.test(suffixTrim))) {
+      if (isSoundEffectQuote(quote) || (isNonLanguageQuote(quote) && !explicitSpeaker) || (!explicitSpeaker && DISPLAY_SUBJECT_RE.test(suffixTrim))) {
         pushNarration(beats, line);
         return;
       }
@@ -158,6 +181,7 @@ export function parseReaderLines(value, fallbackSpeaker = "角色", names = []) 
     const colonPrefix = prefixTrim.replace(/[：:]\s*$/g, "").trim();
     const endsColon = /[：:]\s*$/.test(prefixTrim);
     const namesInPrefix = list.filter((name) => prefixTrim.includes(name));
+    if (isSoundEffectQuote(quote)) { pushNarration(beats, line); return; }
     const speaker = namesInPrefix[0] || resolveSpeaker(colonPrefix, list, fallbackSpeaker);
     const isBareSpeaker = speaker && colonPrefix === speaker;
     const isSpeakerWithVerb = speaker && cleanSpeakerName(colonPrefix) === speaker && !/[，。！？、；：:,;]/.test(colonPrefix);
@@ -168,9 +192,9 @@ export function parseReaderLines(value, fallbackSpeaker = "角色", names = []) 
       return;
     }
     // 无冒号但有已知角色名 + 引语：只有前缀里有“说/问/答/喊…”等明确说话动作，才拆成旁白 + speech；
-    // 仅“名字出现在旁白里”（如“跳上示例角色的膝盖，脸屏亮起一个「ㄴ」”）不能把引语归给该角色。
+    // 仅“名字出现在旁白里”（如“跳上栩栩的膝盖，脸屏亮起一个「ㄴ」”）不能把引语归给该角色。
     if (namesInPrefix.length) {
-      if (!speechCue || displayContext || isNonLanguageQuote(quote)) { pushNarration(beats, line); return; }
+      if (!speechCue || displayContext || isNonLanguageQuote(quote) || isSoundEffectQuote(quote)) { pushNarration(beats, line); return; }
       pushNarration(beats, prefixTrim);
       beats.push({ type: "speech", speaker: namesInPrefix[0], text: quote });
       if (suffixTrim) pushNarration(beats, suffixTrim);
@@ -214,7 +238,7 @@ export function normalizeBeats(value, fallbackSpeaker = "角色", names = []) {
     if (type === "speech") {
       let speaker = resolveSpeaker(item?.speaker || "", names, "");
       let quote = text;
-      // AI 有时把说话人写进台词正文：speaker="示例角色", text="示例角色：「…」" → 去掉重复前缀。
+      // AI 有时把说话人写进台词正文：speaker="安洁莉娜", text="安洁莉娜：「…」" → 去掉重复前缀。
       const inline = quote.match(/^([^：:「」『』“”"]{1,24})[：:]\s*([「『“"].*)$/);
       if (inline) {
         const inlineSpeaker = resolveSpeaker(inline[1], names, speaker || fallbackSpeaker);
@@ -223,6 +247,10 @@ export function normalizeBeats(value, fallbackSpeaker = "角色", names = []) {
       }
       // 非语言符号/物件播报不是角色台词：降级为旁白，不套 speaker（避免“来自非角色的文字被归给旁边的角色”）。
       const speakerText = String(speaker || "").trim();
+      if (isSoundEffectQuote(quote)) {
+        rows.push({ type: "narration", text: quote, ...(sceneJump ? { sceneChanged: true } : {}), ...fxField });
+        continue;
+      }
       if (isNonLanguageQuote(quote) || DISPLAY_SPEAKER_RE.test(speakerText)) {
         const displayText = DISPLAY_SPEAKER_RE.test(speakerText) && speakerText ? `${speakerText}：${quote}` : quote;
         rows.push({ type: "narration", text: displayText, ...(sceneJump ? { sceneChanged: true } : {}) });
@@ -251,7 +279,7 @@ export function normalizeBeats(value, fallbackSpeaker = "角色", names = []) {
   // 被误拆出来的纯符号/颜文字旁白（如「ㄴ」）贴回上一段旁白，恢复成“脸屏上亮起一个「ㄴ」”的完整句子。
   const merged = [];
   for (const row of rows) {
-    if (row.type === "narration" && isNonLanguageQuote(row.text) && String(row.text).length <= 24 && merged.length && merged[merged.length - 1].type === "narration") {
+    if (row.type === "narration" && (isNonLanguageQuote(row.text) || isSoundEffectQuote(row.text)) && String(row.text).length <= 24 && merged.length && merged[merged.length - 1].type === "narration") {
       const prev = merged[merged.length - 1];
       prev.text = `${prev.text}${row.text}`;
       if (row.sceneChanged) prev.sceneChanged = true;
@@ -269,3 +297,4 @@ export function beatsForTurn(turn, fallbackSpeaker = "角色", names = []) {
   if (normalized?.length) return normalized;
   return localBeats(turn?.narration || turn?.text || "", fallbackSpeaker, names);
 }
+

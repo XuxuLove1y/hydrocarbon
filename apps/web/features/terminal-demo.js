@@ -936,6 +936,7 @@ async function sendChat(text) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contact: { name: contact.name, status: contact.status, persona: contact.persona },
+        actorName: terminalData?.actor?.name || "",
         message: text,
         history
       })

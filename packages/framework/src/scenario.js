@@ -395,10 +395,18 @@ export function findWorldbookSceneGuides(worldbooks = []) {
   return entryList(worldbooks).filter((entry) => pattern.test(String(entry.title || "")) || pattern.test(String(entry.content || "").slice(0, 500))).slice(0, 4);
 }
 
+// 玩家身份规则：玩家就是当前 actor，不是世界书/关系表里被写成“主角/博士/指挥官”的另一个人。
+// 通用规则，不写死任何具体角色名；用于开局、裁决、叙述与终端聊天，避免 AI 把玩家叫成原作主角或把别人的关系套到玩家头上。
+export function playerIdentityRule(name) {
+  const who = text(name) || "玩家角色";
+  return `玩家身份规则：本局玩家只扮演「${who}」。世界书、人物卡、关系表、角色设定里出现的其他角色名或称谓（例如某个既有主角、指挥官、组织成员或其他人物）都是独立角色，不是玩家。不得把玩家称作他们的名字或称谓，不得把玩家写成他们，也不得把指向他们的关系、称呼、好感自动套到玩家身上。角色对玩家说话/称呼时，用「你」或「${who}」；设定里的关系对象若写的是另一个名字，就按那个独立角色处理。`;
+}
+
 export function buildScenarioPrompt({ actor, prompt, entities = [], lore = "", currentTime = null, sceneGuides = [], ownerships = [], affiliations = [], worldModelLore = "" }) {
   const names = entities.slice(0, 140).map((item) => `${item.kind}:${item.name}`).join("；");
   const system = [
     "你是 V-model 的 AI 开局场景生成器。",
+    playerIdentityRule(actor?.name),
     VM_READER_CONTRACT,
     "根据世界书、实体列表、当前角色和玩家的开局描述，生成一个可直接运行的开局。",
     "opening 必须至少 15 个逻辑段（每段单独成行、空行分隔），约 1200-2600 个中文字符；每段推进新的具体动作/环境/反应/对话/心理，不要用同义反复、排比或宏大议论凑段数。",
@@ -700,7 +708,7 @@ export function buildCustomActionPrompt({ input, actor, scenario, world = {}, re
       ? "【状态机模式：宽松】本段优先于前文与此冲突的严格限制。允许将玩家声称的普通新物品/对象转换为 temporaryEntities 或 object-create，不再因为‘清单里原本没有’而审计为虚假；单次行动最多创建 4 个新对象，单个物品数量保持合理且不超过 20，必须提供 description。仍须遵守既有位置、路径、门锁、时间、伤势、死亡和权限硬状态；不得凭空给出无限资源、永久权限或改写既有对象的所有权。"
       : "";
   const interpreterInstruction = "【解释器】所有解释器共用同一模板；INTERPRETER.labelWeights 是语义先验，权重越高越倾向该标签，但不覆盖玩家明确动作、硬约束和条件。专用解释器对应标签权重更高；通用兜底解释器所有标签权重相同。";
-  const systemWithMode = [system, interpreterInstruction, modeInstruction].filter(Boolean).join("\n\n");
+  const systemWithMode = [system, playerIdentityRule(actor?.name), interpreterInstruction, modeInstruction].filter(Boolean).join("\n\n");
   const user = [
     "<MODE>", mode, "</MODE>",
     "<PLAYER_ACTION>", String(input || ""), "</PLAYER_ACTION>",
@@ -827,6 +835,7 @@ export function normalizeCustomActionPlan(raw, { input = "" } = {}) {
 export function buildContinuationPrompt({ actor, scenario, world = {}, recent = [], lore = "", location = "" }) {
   const system = [
     "你是 V-model 的场景推进器，不是叙事者。",
+    playerIdentityRule(actor?.name),
     VM_READER_CONTRACT,
     "当前行动卡已经用尽，或当前位置没有可用行动。根据当前状态生成下一幕和新的 3 到 6 个行动卡。",
     "只返回 JSON 对象，不返回 Markdown、解释或代码块。",
@@ -867,6 +876,7 @@ export function normalizeContinuation(raw, { actor } = {}) {
 export function buildComplicationPrompt({ action, actor, scenario, world = {}, recent = [], lore = "" }) {
   const system = [
     "你是 V-model 的突发事件裁决器。",
+    playerIdentityRule(actor?.name),
     VM_READER_CONTRACT,
     "你只在当前上下文确实适合出现一个小意外时返回一个事件；大多数行动应返回 null。",
     "克制：不要每回合制造事件，不要连续制造事件，不要为了惩罚而惩罚，不要让意外覆盖玩家的主要行动结果。",
@@ -929,6 +939,7 @@ export function compactNarrationState(state) {
 export function buildNarrationPrompt({ input, action, result, actor, scenario, before, after, recent = [], lore = "", outcomes = [], penalty = null, automations = [], facts = [], requiredDetails = [], endingMode = "none", attemptReasons = [], reasons = [], blocker = null, schedule = [], nextSchedule = null, currency = null, deliveries = [], notices = [] }) {
   const system = [
     "你是 V-model 的叙述者，不是规则裁决器，也不是行动建议器。",
+    playerIdentityRule(actor?.name),
     VM_READER_CONTRACT,
     narrationStyleContract({ endingMode }),
     "只叙述已经发生的行动结果。不要替玩家决定下一步，不要提问，不要生成行动卡、选项列表或未来计划；但文末必须留下具体钩子：他人的反应、一个未完成的动作、刚出现的细节、玩家当下的心理（（）段），或临近日程节点（集合、外勤、打卡、会议、约定时间）。钩子不是计划，不能替玩家选择下一步。",
@@ -995,10 +1006,11 @@ export function buildNarrationPrompt({ input, action, result, actor, scenario, b
   return { system, user };
 }
 
-export function buildNarrationAuditPrompt({ input = "", action = {}, result = {}, outcomes = [], after = {}, facts = [], text = "", deliveries = [], notices = [] }) {
+export function buildNarrationAuditPrompt({ input = "", action = {}, result = {}, outcomes = [], after = {}, facts = [], text = "", deliveries = [], notices = [], playerName = "" }) {
   const system = [
     "你是 V-model 的叙述一致性审计器，不是叙述者，不生成故事。",
-    "检查 NARRATION 是否与 RESULT、AFTER、FACTS 以及 AFTER 中的硬状态（objectInstances、位置、角色状态、物品归属、时间、权限）发生逻辑冲突。",
+    playerIdentityRule(playerName),
+    "检查 NARRATION 是否与 RESULT、AFTER、FACTS 以及 AFTER 中的硬状态（objectInstances、位置、角色状态、物品归属、时间、权限）发生逻辑冲突；若叙述把玩家称作/当成另一个角色名或称谓，或把其他角色的关系套到玩家身上，也属于身份冲突，必须 ok=false。",
     "采用不冲突就放行：叙述可以补充与已建立事实不冲突的合理细节、环境描写和风格；不要仅因为某个细节没有单独列入 FACTS 就拒绝。",
     "只有出现以下情况才 ok=false：断言了与 AFTER/objectInstances 相反的状态；凭空改变物品所有权、位置或属性；确认玩家未成立的主张；声称发生了 RESULT 未发生的成功结果；或引入与时间、地点、权限、因果直接冲突的事实。",
     TERMINAL_MESSAGE_AUDIT_RULE,
@@ -1006,6 +1018,7 @@ export function buildNarrationAuditPrompt({ input = "", action = {}, result = {}
     "允许风格、修辞、主观感受、姿态和语气。只返回 JSON：{\"ok\":true|false,\"conflicts\":[\"冲突事实\"]}。ok=false 时只列出最关键的逻辑冲突。"
   ].join("\n");
   const user = [
+    "<PLAYER_NAME>", String(playerName || ""), "</PLAYER_NAME>",
     "<PLAYER_INPUT>", String(input || ""), "</PLAYER_INPUT>",
     "<ACTION>", JSON.stringify({ label: action?.label, description: action?.description, attempt: action?.attempt === true, layers: action?.layers || null }, null, 2), "</ACTION>",
     "<RESULT>", JSON.stringify({ success: result?.check?.success, applied: result?.applied || [], timeCost: result?.timeCost }, null, 2), "</RESULT>",

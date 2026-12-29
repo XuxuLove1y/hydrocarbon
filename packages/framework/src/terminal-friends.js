@@ -1,6 +1,6 @@
-// 终端开局好友：从世界书关系、角色归属与人物设定中推断高亲密度角色，保证玩家开局终端不是空的。
+﻿// 终端开局好友：从世界书关系、角色归属与人物设定中推断高亲密度角色，保证玩家开局终端不是空的。
 // 规则保持通用：不写死任何具体作品/角色名，只依据 relations / affiliations / worldbooks / characters。
-const CLOSE_WORDS = /(?:朋友|好友|挚友|搭档|亲信|知己|闺蜜|姐姐|哥哥|妹妹|弟弟|家人|亲人|恋人|喜欢|在乎|关心|信任|依赖|照顾|带大|栩宝|小拉菲|昵称|称呼)/;
+const CLOSE_WORDS = /(?:朋友|好友|挚友|搭档|亲信|知己|闺蜜|姐姐|哥哥|妹妹|弟弟|家人|亲人|恋人|喜欢|在乎|关心|信任|依赖|照顾|带大|昵称|称呼)/;
 const NEGATIVE_WORDS = /(?:敌|仇|恨|厌恶|反感|怀疑|监视|利用|戒备|敌视|对立|观察多于信任|不信任|疏远|陌生|警惕|威胁)/;
 const LIVELY_WORDS = /(?:活泼|开朗|元气|话多|热情|爱笑|乐天|跳脱|俏皮|嘴甜|外向|絮叨|笑嘻嘻|叽叽喳喳|呀|呢|啦|呗|哦)/;
 
@@ -14,10 +14,9 @@ export function isLivelyCharacter(character = {}) {
 }
 
 export function defaultGreetingFor(character = {}, actorName = "你") {
-  const name = text(character.name) || "联系人";
   const lively = isLivelyCharacter(character);
-  const polite = /(?:博士|干员|长官|部长|医生|老师|前辈)/.test(text(character.role));
-  const address = actorName ? actorName : (polite ? "你" : "你");
+  // 称呼必须用玩家角色名（或“你”），不按角色身份硬编码“某角色/某干员”等称谓，避免把玩家当成别的角色。
+  const address = actorName ? actorName : "你";
   if (lively) return `${address}，终端连上啦～有事随时找我呀！✨`;
   return `${address}，终端已经连上了。有事随时找我。🙂`;
 }
@@ -120,3 +119,4 @@ export function buildDefaultFriendContacts(defaults = [], actor = {}, now = 0) {
     messages: []
   }));
 }
+

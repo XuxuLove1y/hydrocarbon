@@ -1325,7 +1325,7 @@ export async function mountGameScreen(container) {
               input: presetName + " " + input, promptProfile: "economy", action: plan.action || {},
               result: outcomes[0] ? { check: outcomes[0].check, applied: outcomes[0].applied || [], timeCost: outcomes[0].timeCost } : {},
               outcomes: narrationOutcomes.map((item) => ({ action: { label: item.action?.label || "", time: item.action?.time || 0 }, result: { success: item.result?.check?.success === true, applied: item.result?.applied || [], timeCost: item.result?.timeCost || 0 } })),
-              after, facts: factCatalog, text: narrated.text, deliveries: extras.deliveries || [], notices: extras.notices || []
+              after, facts: factCatalog, text: narrated.text, deliveries: extras.deliveries || [], notices: extras.notices || [], playerName: actorAfter.name || ""
             })
           });
           try { trackUsage(audit.usage); } catch (_) {}
@@ -2007,7 +2007,15 @@ export async function mountGameScreen(container) {
     const partner = resolved.partner || null;
     if (partner?.id && !partner.genericNpc) state.lastPartnerId = partner.id;
     const activeId = resolved.activeId || "";
-    const entries = partner ? [{ actor, side: "left" }, { actor: partner, side: "right" }] : [{ actor, side: "center" }];
+    // 所见即所得：只给本页真正出现/说话/被点名的角色立绘；没有戏份就空台，不默认挂玩家。
+    const playerVisible = Boolean(resolved.playerVisible);
+    const entries = playerVisible && partner
+      ? [{ actor, side: "left" }, { actor: partner, side: "right" }]
+      : partner
+        ? [{ actor: partner, side: "center" }]
+        : playerVisible
+          ? [{ actor, side: "center" }]
+          : [];
     const baseCast = entries.map(({ actor: member, side }) => {
       const portrait = actorPortraitFor(member);
       return { id: member.id, actor: member, side, portrait, waist: portrait?.waist || 0, active: Boolean(activeId && activeId === member.id) };
@@ -2047,7 +2055,7 @@ export async function mountGameScreen(container) {
   }
 
   function stageHtml(stage) {
-    if (!stage?.cast?.length) return `<div class="hud-stage"></div>`;
+    if (!stage?.cast?.length && !stage?.leaving?.length) return `<div class="hud-stage"></div>`;
     const leavingRows = (stage.leaving || []).map((entry) => actorRowHtml(entry, { leaving: true })).join("");
     const rows = stage.cast.map((entry) => actorRowHtml(entry, { performance: stage.performance })).join("");
     return `<div class="hud-stage"><div class="hud-cast ${stage.double ? "is-double" : "is-single"} ${stage.speakerId ? "has-speaker" : ""} ${stage.relay ? "is-relay" : ""}" data-cast-mode="${stage.double ? "double" : "single"}" data-cast="${esc(stage.cast.map((entry) => entry.actor.name || "").join("|"))}" data-active-id="${esc(stage.speakerId || "")}" data-partner-id="${esc(stage.partnerId || "")}" data-cast-cue="${esc(stage.cue || "")}">${leavingRows}${rows}</div></div>`;
@@ -4074,6 +4082,9 @@ export async function mountGameScreen(container) {
       }
       visibleHeight = Math.max(120, visibleHeight);
       document.documentElement.style.setProperty("--game-vh", visibleHeight + "px");
+      // iOS 键盘弹起时 visual viewport 可能被平移（offsetTop>0）；把固定根节点跟着下移，输入框才不会被顶到键盘下方。
+      const kbTop = focused ? Math.max(0, Math.round((vv && vv.offsetTop) || 0)) : 0;
+      document.documentElement.style.setProperty("--kb-top", kbTop + "px");
       if (kbOffset !== 0) kbOffset = 0;
       const node = container.querySelector(".game-view");
       if (node) node.style.setProperty("--kb-offset", "0px");

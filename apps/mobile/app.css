@@ -51,7 +51,7 @@ input, select, textarea { font: inherit; }
 /* ---------- 顶栏 ---------- */
 .topbar {
   position: fixed;
-  top: 0;
+  top: var(--kb-top, 0px);
   left: 0;
   right: 0;
   z-index: 20;
@@ -78,7 +78,7 @@ input, select, textarea { font: inherit; }
    z-index 25 > 顶栏 20：壳内弹层/面板仍能盖住顶栏；缓存/更新/提示/旋转门在壳外（z≥1250）保持最上。 */
 .app-root {
   position: fixed;
-  top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+  top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + var(--kb-top, 0px));
   left: 0;
   right: 0;
   height: calc(var(--app-vh, 100dvh) - var(--topbar-h) - env(safe-area-inset-top, 0px));
@@ -1378,7 +1378,7 @@ html.force-landscape .topbar, html.force-landscape .app-root, html.force-landsca
 .hud-cast.has-speaker .hud-actor.is-speaking { z-index: 11; transform: translateX(-50%) translateY(-5px) scale(1.025); filter: drop-shadow(0 22px 40px rgba(0, 0, 0, .6)) brightness(1.08) saturate(1.05); }
 
 /* 5) 切出重进：游戏根固定贴顶，高度跟 --game-vh，不随页面滚动/旧视口高度上移 */
-body[data-route="game"] .app-root { position: fixed; top: 0; left: 0; right: 0; bottom: auto; height: var(--game-vh, 100dvh); }
+body[data-route="game"] .app-root { position: fixed; top: var(--kb-top, 0px); left: 0; right: 0; bottom: auto; height: var(--game-vh, 100dvh); }
 
 /* ============================================================
    第九轮真机反馈（2026-12-23）：阅读器字号过大 + 阅读器样式对齐电脑端（图二）
@@ -1652,7 +1652,7 @@ html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
    之前 --waist .66 把腰线放到胯/大腿，阅读器上沿露出大腿 → “腰线没卡在阅读器上沿”；通用剪影还只有 56vh → 偏小。
    现在：真人全身 84vh、剪影 96vh（画面更大、头更近）；腰线按内容包围盒计算：真人 contentTop + .45×contentH，剪影 contentTop + .40×contentH。 */
 .hud-actor { z-index: 13; --waist: .45; --actor-h: clamp(300px, 84vh, 430px); height: var(--actor-h); bottom: calc(var(--reader-top-offset) - var(--actor-h) * (1 - var(--waist))); }
-.hud-actor.is-fallback, .hud-actor[data-body="fallback"] { --waist: .40; --actor-h: clamp(330px, 96vh, 480px); height: var(--actor-h); bottom: calc(var(--reader-top-offset) - var(--actor-h) * (1 - var(--waist))); }
+.hud-actor.is-fallback, .hud-actor[data-body="fallback"] { --waist: .45; --actor-h: clamp(300px, 84vh, 430px); height: var(--actor-h); bottom: calc(var(--reader-top-offset) - var(--actor-h) * (1 - var(--waist))); }
 .hud-actor[data-body="half"] { --waist: 1; --actor-h: clamp(180px, 50vh, 240px); height: var(--actor-h); bottom: var(--reader-top-offset); }
 .hud-cast.has-speaker .hud-actor:not(.is-speaking) { opacity: .82; filter: drop-shadow(0 16px 30px rgba(0, 0, 0, .45)) brightness(.92) saturate(.96); }
 .hud-cast.has-speaker .hud-actor.is-speaking { z-index: 14; transform: translateX(-50%) translateY(-2px); filter: drop-shadow(0 22px 38px rgba(0, 0, 0, .58)) brightness(1.05) saturate(1.02); }
@@ -1992,3 +1992,6 @@ body.scene-shake-gunshot .game-view { animation: scene-gunshot-bg var(--scene-sh
 .setup-view .setup-scroll { padding-bottom: 18px; scroll-padding-bottom: 110px; }
 .setup-view .setup-scroll:focus-within { padding-bottom: 130px; }
 .action-error-tech { margin: 10px 0 0; padding: 9px 11px; border-radius: 10px; background: rgba(138, 63, 51, .07); border: 1px solid rgba(138, 63, 51, .2); color: #7c3a30; font: 500 10px/1.55 var(--ui); word-break: break-word; user-select: text; -webkit-user-select: text; }
+/* 第三轮真机反馈：阅读器 + 立绘整体往下挪一点（只移动阅读带与舞台人物，不动顶栏/功能栏外的弹层） */
+.game-view { --stage-drop: 8px; }
+.hud-cast, .hud-bottom, .hud-game-rail { transform: translateY(var(--stage-drop, 0px)); }

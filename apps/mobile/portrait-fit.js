@@ -98,16 +98,10 @@ export function portraitLayout({ metrics = null, stage = null, fallback = false,
   const targetVisible = Math.max(140, Math.min(230, vh * 0.37));
   const targetFace = Math.max(38, Math.min(64, vh * 0.105));
   const body = bodyType === "half" ? "half" : "full";
-  const face = stage?.face && Number(stage.face.height) > 0 ? stage.face : null;
-  const faceH = face ? Number(face.height) : 0;
-  if (faceH > 0.02 && faceH < 0.9) {
-    const h = Math.max(200, Math.min(900, targetFace / faceH));
-    const rawWaist = Number(stage?.waistRatio);
-    const waist = body === "half" ? 1 : (Number.isFinite(rawWaist) && rawWaist > 0.3 && rawWaist < 0.9 ? rawWaist : 0.45);
-    return { body, actorHeight: Math.round(h), waist, source: "face", targetFace: Math.round(h * faceH), targetVisible: Math.round(targetVisible) };
-  }
   const top = Number(metrics?.contentTop);
   const ch = Number(metrics?.contentHeight);
+  // 统一按“头到腰的可见内容高度”缩放：不管有没有 stage.face、是真人立绘还是通用剪影，卡在阅读器上沿以上的可见高度都一致。
+  // 之前“有 face 的按脸、没 face 的按内容”混用，会导致同一屏里一个偏大一个偏小；现在内容实测优先，stage.face 只在没有实测时兜底。
   if (Number.isFinite(top) && Number.isFinite(ch) && ch > 0.05) {
     if (body === "half") {
       const h = Math.max(160, Math.min(820, targetVisible / Math.max(0.15, ch)));
@@ -118,9 +112,18 @@ export function portraitLayout({ metrics = null, stage = null, fallback = false,
     const h = targetVisible / Math.max(0.12, waist - top);
     return { body, actorHeight: Math.round(Math.max(220, Math.min(900, h))), waist: Number(waist.toFixed(3)), source: "content", targetVisible: Math.round(targetVisible) };
   }
+  const face = stage?.face && Number(stage.face.height) > 0 ? stage.face : null;
+  const faceH = face ? Number(face.height) : 0;
+  if (faceH > 0.02 && faceH < 0.9) {
+    const h = Math.max(200, Math.min(900, targetFace / faceH));
+    const rawWaist = Number(stage?.waistRatio);
+    const waist = body === "half" ? 1 : (Number.isFinite(rawWaist) && rawWaist > 0.3 && rawWaist < 0.9 ? rawWaist : 0.45);
+    return { body, actorHeight: Math.round(h), waist, source: "face", targetFace: Math.round(h * faceH), targetVisible: Math.round(targetVisible) };
+  }
   const h = body === "half" ? Math.max(180, Math.min(280, vh * 0.5)) : Math.max(300, Math.min(430, vh * 0.84));
   return { body, actorHeight: Math.round(h), waist: body === "half" ? 1 : 0.45, source: "default" };
 }
+
 
 // 成熟 galgame 的立绘构图：不按素材里旧的腰线比例硬套，而是按“内容真实占比”把自然腰线对到阅读器上沿：
 // - 全身像：可见部分 = 头 → 腰（腰线以上），腰线以下藏阅读器后；头身比自然放大（不是把整张全身像缩得很小）。

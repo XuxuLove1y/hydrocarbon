@@ -1209,9 +1209,13 @@ function syncShellViewport() {
   try {
     const height = shellVisibleHeight();
     if (height > 0) document.documentElement.style.setProperty("--app-vh", height + "px");
-    if (!shellEditableFocused()) {
+    // iOS 软键盘弹出/页面被系统平移时，fixed 壳层必须跟随 visualViewport.offsetTop，否则输入框会被顶到键盘下方。
+    const vv = window.visualViewport;
+    const focused = shellEditableFocused();
+    const kbTop = focused ? Math.max(0, Math.round((vv && vv.offsetTop) || 0)) : 0;
+    document.documentElement.style.setProperty("--kb-top", kbTop + "px");
+    if (!focused) {
       resetDocumentScroll();
-      const vv = window.visualViewport;
       if (vv && (vv.offsetTop || 0) > 0) { try { window.scrollTo(0, 0); } catch (_) {} }
     }
   } catch (_) {}

@@ -5,6 +5,7 @@ import { detailCoverage } from "/packages/framework/src/narrator-details.js";
 import { defaultScenarioSchedule } from "/packages/framework/src/scenario-time.js";
 import { parseJsonText, looksLikeNarrationProse } from "./offline-util.js";
 import { complete } from "./offline-ai.js";
+import { terminalEvidence, stripUnbackedTerminalClaims } from "./terminal-claims.js";
 
 function narrateLore(bootstrap, promptProfile) {
   const parts = [];
@@ -179,6 +180,49 @@ export async function narrate(body = {}, bootstrap = null) {
     errorMessage = String(error?.message || error || "narration-generation-failed");
     fallbackReason = errorMessage;
   }
+  // 终端通知 WYSIWYG：旁白声称终端提示/新消息/新邮件/未读红点，但本轮没有真实终端消息/通知/配送支撑时，
+  // 先让模型修订；仍不干净就本地删掉这些句子；删空则显式失败，不把虚构通知展示给玩家。
+  let terminalClaimRetryUsed = false;
+  let terminalClaimsRemoved = [];
+  if (generatedBy !== "fallback" && String(text || "").trim()) {
+    const evidence = terminalEvidence({
+      outcomes: Array.isArray(body.outcomes) ? body.outcomes : [],
+      deliveries: Array.isArray(body.deliveries) ? body.deliveries : [],
+      notices: Array.isArray(body.notices) ? body.notices : [],
+      automations: Array.isArray(body.automations) ? body.automations : []
+    });
+    let check = stripUnbackedTerminalClaims(text, evidence);
+    if (check.unbacked.length) {
+      terminalClaimRetryUsed = true;
+      try {
+        const repairSystem = [
+          "你是 V-model 的叙述修订器，只修订文本，不推进剧情、不改结果。",
+          "上一版叙述声称了终端提示音、新消息、新邮件、通知、未读红点/光点或屏幕亮起，但本轮没有真实的终端消息/通知/配送支撑。",
+          "必须删除或改写所有这类未落实的终端通知描写；保留其余场景、动作、对白、心理、时间与结果，不要新增任何终端提示/消息/邮件/红点。",
+          "只返回 JSON：{\"text\":\"完整修订后的叙述\"}，不要 Markdown 或解释。"
+        ].join("\n");
+        const repairUser = [
+          "<NARRATION>", String(text || ""), "</NARRATION>",
+          "<UNBACKED_TERMINAL_SENTENCES>", JSON.stringify(check.unbacked), "</UNBACKED_TERMINAL_SENTENCES>",
+          "<EVIDENCE>", JSON.stringify(evidence), "</EVIDENCE>",
+          "只删改未落实的终端通知，其余尽量原样保留；返回 JSON。"
+        ].join("\n");
+        const fixed = extractNarration(await call({ system: repairSystem, user: repairUser, maxTokens: 4600, temperature: 0.55 }));
+        if (fixed?.text) {
+          text = fixed.text;
+          facts = fixed.facts || [];
+          items = fixed.items;
+          scene = fixed.scene || scene;
+        }
+      } catch (_) {}
+      check = stripUnbackedTerminalClaims(text, evidence);
+      if (check.unbacked.length) {
+        terminalClaimsRemoved = check.unbacked;
+        text = check.text;
+        if (!String(text || "").trim()) throw new Error("叙述包含未实际发生的终端提示，已拦截；请重试。");
+      }
+    }
+  }
   text = sanitizeNarrationText(text, { endingMode });
   if (scene?.description) scene = { ...scene, description: sanitizeNarrationText(scene.description, { endingMode }) };
   styleIssues = narrationStyleIssues(text, { endingMode }).issues;
@@ -195,7 +239,7 @@ export async function narrate(body = {}, bootstrap = null) {
   }
   return {
     ok: true, text, scene, facts, items, generatedBy, fallbackReason, error: errorMessage, endingMode,
-    styleRetryUsed, structureRetryUsed, styleIssues,
+    styleRetryUsed, structureRetryUsed, styleIssues, terminalClaimRetryUsed, terminalClaimsRemoved,
     styleStats: { ...narrationStyleIssues(text, { endingMode }) },
     usage
   };
@@ -213,7 +257,8 @@ export async function auditNarration(body = {}) {
     facts: Array.isArray(body.facts) ? body.facts : [],
     text: body.text || "",
     deliveries: Array.isArray(body.deliveries) ? body.deliveries : [],
-    notices: Array.isArray(body.notices) ? body.notices : []
+    notices: Array.isArray(body.notices) ? body.notices : [],
+    playerName: String(body.playerName || body.actorName || "").trim()
   });
   let audit = { ok: true, unsupported: [] };
   let usage = [];
