@@ -250,6 +250,12 @@ export async function mountGameScreen(container) {
   let destroyed = false;
   let activeTerminalContact = null;
   let kbOffset = 0;
+let lastActionbarLocked = null;
+function takeActionbarUnlock(locked) {
+  const was = lastActionbarLocked;
+  lastActionbarLocked = Boolean(locked);
+  return was === true && locked === false;
+}
 
   // ---------- helpers ----------
   function currentActor() { return world.actors.find((item) => item.id === actorId) || world.actors[0] || {}; }
@@ -1664,10 +1670,21 @@ export async function mountGameScreen(container) {
       syncBeatOverflow();
       const oldBar = container.querySelector(".hud-actionbar");
       if (oldBar) {
+        const wasLocked = oldBar.classList.contains("is-locked");
+        const nowLocked = !state.reader.complete;
+        const justUnlocked = wasLocked && !nowLocked;
+        lastActionbarLocked = nowLocked;
         const holder = document.createElement("div");
-        holder.innerHTML = actionBarHtml(!state.reader.complete);
+        holder.innerHTML = actionBarHtml(nowLocked);
         const nextBar = holder.firstElementChild;
-        if (nextBar) oldBar.replaceWith(nextBar);
+        if (nextBar) {
+          if (justUnlocked) {
+            nextBar.classList.add("is-unlocking");
+            window.setTimeout(() => { try { nextBar.classList.remove("is-unlocking"); } catch (_) {} }, 820);
+            try { playSfx("uiUnlock"); } catch (_) {}
+          }
+          oldBar.replaceWith(nextBar);
+        }
       }
     } catch (_) {
       render();
@@ -2443,6 +2460,9 @@ export async function mountGameScreen(container) {
     if (kbOffset !== 0 && !isEditableFocused()) kbOffset = 0;
     prepareReaderPlayback();
     const reading = !state.reader.complete;
+    const actionLocked = reading || state.readerUI.typing;
+    const actionUnlock = takeActionbarUnlock(actionLocked);
+    if (actionUnlock) { try { playSfx("uiUnlock"); } catch (_) {} }
     const scene = sceneVisual();
     const stage = buildStageCast();
     const beatNow = state.reader.beats?.[state.reader.index] || { type: "narration", text: "" };
@@ -2500,7 +2520,7 @@ export async function mountGameScreen(container) {
       </nav>
       ${hudOrderStripHtml()}
       ${statusCard()}
-      <div class="hud-bottom">${readerHtml()}${actionBarHtml(reading || state.readerUI.typing)}<div class="hud-reader-status"><div class="hud-context-line">情境后执行：判定由 JS 结算，叙述由 AI 生成。</div><div class="hud-usage-line" data-hud-usage hidden></div></div></div>
+      <div class="hud-bottom ${actionUnlock ? "is-unlocking" : ""}">${readerHtml()}${actionBarHtml(actionLocked)}<div class="hud-reader-status"><div class="hud-context-line">情境后执行：判定由 JS 结算，叙述由 AI 生成。</div><div class="hud-usage-line" data-hud-usage hidden></div></div></div>
       ${state.preview ? actionPreviewHtml() : ""}
       ${state.itemDetail ? itemDetailHtml() : ""}
       ${state.busy ? busyHtml() : ""}

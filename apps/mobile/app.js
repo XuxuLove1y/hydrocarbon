@@ -679,11 +679,12 @@ async function mountSetup() {
       <a class="btn ghost" href="#/">返回标题</a>
     </header>
     <nav class="setup-steps" aria-label="导入剧本步骤">
-      <button type="button" class="setup-step" data-setup-step="1"><span class="num">01</span>填模型 Key</button>
-      <button type="button" class="setup-step" data-setup-step="2"><span class="num">02</span>导入文件</button>
-      <button type="button" class="setup-step" data-setup-step="3"><span class="num">03</span>素材匹配 <em>可选</em></button>
-      <button type="button" class="setup-step" data-setup-step="4" disabled><span class="num">04</span>完成</button>
+      <button type="button" class="setup-step" data-setup-step="1" data-sfx="none"><span class="num">01</span>填模型 Key</button>
+      <button type="button" class="setup-step" data-setup-step="2" data-sfx="none"><span class="num">02</span>导入文件</button>
+      <button type="button" class="setup-step" data-setup-step="3" data-sfx="none"><span class="num">03</span>素材匹配 <em>可选</em></button>
+      <button type="button" class="setup-step" data-setup-step="4" disabled data-sfx="none"><span class="num">04</span>完成</button>
     </nav>
+    <div class="setup-progress" aria-hidden="true"><i></i></div>
     <div class="setup-body">
       <section class="setup-panel" data-setup-panel="1">
         <div class="setup-scroll">
@@ -698,7 +699,7 @@ async function mountSetup() {
           <span class="status" id="setupModelStatus">${providerConfigured ? "模型已配置，可以继续。" : "请先保存并启用一个模型。"}</span>
           <div class="setup-footer-actions">
             <button type="button" class="btn" id="setupBack1">返回标题</button>
-            <button type="button" class="btn primary" id="setupNext1" ${providerConfigured ? "" : "disabled"}>下一步：导入文件</button>
+            <button type="button" class="btn primary" id="setupNext1" data-sfx="none" ${providerConfigured ? "" : "disabled"}>下一步：导入文件</button>
           </div>
         </footer>
       </section>
@@ -720,7 +721,7 @@ async function mountSetup() {
             <button type="button" class="btn primary" id="setupAnalyzeNext" disabled>分析并下一步</button>
             <span class="status" id="setupImportStatus">还没有选择文件</span>
           </div>
-          <button type="button" class="btn ghost small setup-import-back" id="setupBack2">返回上一步</button>
+          <button type="button" class="btn ghost small setup-import-back" id="setupBack2" data-sfx="none">返回上一步</button>
           <div class="importer-wrap" id="setupImporterWrap" hidden><iframe id="importerFrame" title="世界书导入与转换" src="about:blank"></iframe></div>
         </div>
       </section>
@@ -759,12 +760,34 @@ async function mountSetup() {
     });
   }
 
+  function setSetupProgress() {
+    const bar = app.querySelector(".setup-progress i");
+    if (bar) bar.style.width = Math.round((Math.max(1, step) / 4) * 100) + "%";
+  }
+
   function goStep(next) {
     if (next < 1 || next > 4) return;
     if (next === 2 && !providerConfigured) { toast("请先保存并启用模型", "error"); return; }
     if ((next === 3 || next === 4) && !(importedBundle && added)) { toast("请先完成步骤 02 的文件导入（会自动加入书架）", "error"); return; }
+    const prevStep = step;
+    const direction = next >= prevStep ? "forward" : "back";
     step = next;
-    panels.forEach((panel) => { panel.hidden = Number(panel.dataset.setupPanel) !== step; });
+    panels.forEach((panel) => {
+      const on = Number(panel.dataset.setupPanel) === step;
+      panel.hidden = !on;
+      panel.classList.remove("is-step-enter");
+      if (on && prevStep !== step) {
+        // 步骤内过渡：前进从右、返回从左，只做 transform/opacity；与路由协议条同一节拍。
+        panel.dataset.stepDir = direction;
+        void panel.offsetWidth;
+        panel.classList.add("is-step-enter");
+        window.setTimeout(() => { try { panel.classList.remove("is-step-enter"); } catch (_) {} }, 480);
+      }
+    });
+    if (prevStep !== step) {
+      try { playSfx("uiStep"); } catch (_) {}
+      setSetupProgress();
+    }
     stepButtons.forEach((button) => {
       const index = Number(button.dataset.setupStep);
       button.classList.toggle("on", index === step);
@@ -804,6 +827,7 @@ async function mountSetup() {
     }
   });
   updateStepGates();
+  setSetupProgress();
   $("#setupNext1")?.addEventListener("click", () => { if (providerConfigured) goStep(2); });
   $("#setupBack1")?.addEventListener("click", () => { location.hash = "#/"; });
   $("#setupBack2")?.addEventListener("click", () => { if (!importBusy && !autoAdding) goStep(1); });

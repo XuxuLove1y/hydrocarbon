@@ -69,3 +69,13 @@
 - 底部行动栏“锁定→解锁”可加一次细线扫过；终端内 iframe 的页签切换属于 terminal-demo 内部，本轮未动。
 - 弹窗/sheet 关闭目前是即时移除，没有退出动画（避免关闭延迟/误触）；若需要可加 120ms 退出。
 - 未加 UI 音效；现有 `playForRoute` 仍只切音乐。若加，需可关且不与 SFX 抢。
+
+## 7. 第二轮补齐（2026-12-30 · 步骤内过渡 / 解锁扫线 / 弹窗退出 / 音效）
+
+对应上一轮“未做/下一步”的第 2、3 项：
+- **前置处理步骤内过渡**：`goStep` 方向性 `setup-step-in`（前进右侧 14px）/ `setup-step-back`（返回左侧 14px），`.setup-progress i` 2px 渐变细线按 25%→50%→75%→100%（0.44s）；`setSetupProgress` 初始 25%；`uiStep` 音效。
+- **行动栏解锁扫线**：`takeActionbarUnlock` + `.hud-bottom.is-unlocking`；`.hud-actionbar::after` `action-unlock-sweep` 0.8s；`.hud-send` `send-ready` 0.84s；`uiUnlock`；读完本段/跳到末尾/打字完成触发，锁定时不触发。
+- **弹窗退出**：`ui.js` 先 `is-closing` 收束 160ms 再移除；`motion-scrim-out` + `motion-card-out`；`uiClose`；reduced-motion 立即移除。
+- **UI 音效**：`uiNav`（路由链接）、`uiStep`（步骤）、`uiClose`（弹窗关闭）、`uiUnlock`（行动解锁）；仍受设置里音效开关/音量控制；全局 click 监听读取 `data-sfx`（`none`/自定义/路由链接），其余仍 `click`。
+- **验证**：`qa-r50-setup`（25→50→75→100、前进/返回/完成回看）、`qa-r49-game-motion`（`action-unlock-sweep`/`send-ready`）、`qa-r48-viewport`（`is-closing`/`motion-scrim-out`/`motion-card-out` 后移除）、`qa-r49-motion`（路由回归）；全量 89 文件/144 用例。截图：`r50-01-actionbar-unlock-956.png`、`r50-02-step-forward-956.png`、`r50-03-step-back-956.png`、`r50-04-modal-closing-956.png`、`r50-04-step-finish-back-956.png`。
+- **注意**：`setup-progress` 的视觉填充在截图里看起来接近整条渐变线（断言以 `style.width` 为准）；如需更明显的分段刻度，下一步可改成分段或 `transform: scaleX`。

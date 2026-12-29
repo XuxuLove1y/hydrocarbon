@@ -854,7 +854,13 @@ export function initAudio() {
   // 轻量音效：全局按钮点击（可在设置里关闭）。
   document.addEventListener("click", (event) => {
     if (!prefs.sfx) return;
-    if (event.target?.closest?.("button, .btn, a.btn, [data-hud]")) playSfx("click");
+    const target = event.target?.closest?.("button, .btn, a.btn, [data-hud], a[href^='#/']");
+    if (!target) return;
+    const custom = target.dataset?.sfx;
+    if (custom === "none") return;
+    if (custom) { playSfx(custom); return; }
+    if (target.closest?.("a[href^='#/']")) { playSfx("uiNav"); return; }
+    playSfx("click");
   }, true);
   window.__coalAudioState = audioState;
   window.__coalMusic = {
@@ -908,6 +914,11 @@ export function playSfx(kind = "click") {
     const now = sfxContext.currentTime;
     const patterns = {
       click: [[620, 0, 0.035, 0.05]],
+      // 功能过渡音效（轻量合成；受同一音效开关/音量控制）：路由、步骤、弹窗关闭、行动解锁。
+      uiNav: [[520, 0, 0.05, 0.028], [760, 0.055, 0.09, 0.022]],
+      uiStep: [[480, 0, 0.045, 0.026], [640, 0.05, 0.075, 0.02]],
+      uiClose: [[560, 0, 0.05, 0.022], [360, 0.055, 0.085, 0.018]],
+      uiUnlock: [[640, 0, 0.05, 0.028], [860, 0.06, 0.085, 0.022], [1100, 0.14, 0.12, 0.016]],
   type: [[440, 0, 0.014, 0.016]],
   choice: [[600, 0, 0.045, 0.05], [820, 0.045, 0.06, 0.04]],
   open: [[360, 0, 0.05, 0.045], [540, 0.045, 0.07, 0.04]],

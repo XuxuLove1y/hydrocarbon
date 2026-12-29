@@ -2080,3 +2080,35 @@ body[data-motion-dir="back"] .view.is-route-enter { animation-name: route-view-b
   .view.is-route-enter, .game-view.is-route-enter, .modal, .modal-card, .modal-card > *, .hud-sheet-wrap, .hud-sheet, .hud-sheet-head, .hud-sheet-body .menu-item, .hud-sheet-body .save-row, .hud-sheet-body .codex-person, .hud-sheet-body .history-row, .action-preview, .action-preview-card, .hud-beat-inner { animation: none !important; }
   :is(.btn, .menu-item, .hud-dock-btn, .hud-terminal, .hud-deck, .hud-send, .hud-sheet-close, .action-preset, .link-btn, .mt-close, .apv-actions button, .hud-sheet-foot .btn, .setup-step):active { transform: none !important; }
 }
+
+/* ============================================================
+   第二轮功能过渡：前置处理步骤内过渡 / 进度条 / 行动解锁扫线 / 弹窗退出
+   ============================================================ */
+/* 前置处理：步骤进度细线 + 面板方向进入（前进从右、返回从左） */
+.setup-progress { flex: 0 0 auto; height: 2px; margin: -1px 0 1px; border-radius: 999px; background: rgba(37, 36, 35, .08); overflow: hidden; }
+.setup-progress i { display: block; height: 100%; width: 25%; border-radius: inherit; background: linear-gradient(90deg, #356f76, #7bd6cf 60%, #f2d7a6); transition: width .44s cubic-bezier(.2, .8, .2, 1); }
+.setup-panel.is-step-enter { animation: setup-step-in .34s cubic-bezier(.2, .8, .2, 1) both; }
+.setup-panel.is-step-enter[data-step-dir="back"] { animation-name: setup-step-back; }
+@keyframes setup-step-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes setup-step-back { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+
+/* 行动栏：读完本段/解锁时，一道青色细线扫过行动栏，发送键轻微亮一下 */
+.hud-actionbar { position: relative; }
+.hud-actionbar::after { content: ""; position: absolute; left: 4px; right: 4px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #7bd6cf 30%, #f2d7a6 70%, transparent); opacity: 0; transform: scaleX(0); transform-origin: left center; pointer-events: none; }
+.hud-actionbar.is-unlocking::after, .hud-bottom.is-unlocking .hud-actionbar::after { animation: action-unlock-sweep .8s cubic-bezier(.2, .8, .2, 1) both; }
+.hud-actionbar.is-unlocking .hud-send, .hud-bottom.is-unlocking .hud-send { animation: send-ready .84s cubic-bezier(.2, .8, .2, 1) both; }
+.hud-actionbar.is-unlocking .hud-input-wrap, .hud-bottom.is-unlocking .hud-input-wrap { border-color: rgba(123, 214, 207, .68); }
+@keyframes action-unlock-sweep { 0% { opacity: 0; transform: scaleX(0); } 18% { opacity: 1; } 65% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes send-ready { 0% { box-shadow: 0 0 0 0 rgba(22, 170, 193, 0); } 35% { box-shadow: 0 0 0 4px rgba(123, 214, 207, .22); } 100% { box-shadow: 0 0 0 0 rgba(22, 170, 193, 0); } }
+
+/* 弹窗退出：160ms 收束后再移除（ui.js 里先加 is-closing，再 remove） */
+.modal.is-closing { animation: motion-scrim-out .16s ease both; }
+.modal.is-closing .modal-card { animation: motion-card-out .16s cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes motion-scrim-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes motion-card-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.99); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-progress i { transition: none !important; }
+  .setup-panel.is-step-enter, .hud-actionbar::after, .hud-actionbar.is-unlocking .hud-send, .hud-bottom.is-unlocking .hud-send, .modal.is-closing, .modal.is-closing .modal-card { animation: none !important; }
+  .hud-actionbar.is-unlocking::after, .hud-bottom.is-unlocking .hud-actionbar::after { animation: none !important; }
+}

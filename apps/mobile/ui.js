@@ -1,5 +1,6 @@
 // 烃 / 移动版 UI 基础：DOM 工具、API、Toast、弹窗、模型提供商表单、构建信息。
 import { recordUsage } from "/usage.js";
+import { playSfx } from "/audio.js";
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const esc = (value) => String(value ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -54,13 +55,24 @@ export function openModal({ eyebrow = "", title = "", desc = "", body = "", acti
         <h2>${esc(title)}</h2>
         ${desc ? `<p>${esc(desc)}</p>` : ""}
       </div>
-      <button type="button" class="modal-close" data-modal-close aria-label="关闭">×</button>
+      <button type="button" class="modal-close" data-modal-close data-sfx="none" aria-label="关闭">×</button>
     </header>
     <div data-modal-body>${body}</div>
     ${actions ? `<div class="modal-actions">${actions}</div>` : ""}
   </section>`;
   document.body.appendChild(wrap);
-  const close = () => { wrap.remove(); document.removeEventListener("keydown", onKey); };
+  let closing = false;
+  const close = () => {
+    if (closing) return;
+    closing = true;
+    document.removeEventListener("keydown", onKey);
+    try { playSfx("uiClose"); } catch (_) {}
+    let reduce = false;
+    try { reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true; } catch (_) {}
+    if (reduce) { wrap.remove(); return; }
+    wrap.classList.add("is-closing");
+    window.setTimeout(() => { try { wrap.remove(); } catch (_) {} }, 160);
+  };
   const onKey = (event) => { if (event.key === "Escape") close(); };
   wrap.addEventListener("click", (event) => { if (event.target === wrap) close(); });
   wrap.querySelector("[data-modal-close]")?.addEventListener("click", close);
